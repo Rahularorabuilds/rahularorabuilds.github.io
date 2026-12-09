@@ -252,3 +252,62 @@ if (pk.zones) {
   });
   pk.again.addEventListener('click', reset);
 }
+
+// ---------- Squad: hover or tap a player to see where the skill was used ----------
+const pitchNote = document.getElementById('pitch-note');
+const positions = document.querySelectorAll('.pos');
+if (pitchNote && positions.length) {
+  const defaultNote = pitchNote.textContent;
+  const show = (btn) => {
+    positions.forEach((p) => p.classList.toggle('on', p === btn));
+    const name = btn.querySelector('.nm').textContent;
+    const rest = btn.dataset.note.replace(/^[^:]+:\s*/, '');
+    pitchNote.innerHTML = '';
+    const b = document.createElement('b');
+    b.textContent = `${name}: `;
+    pitchNote.append(b, rest);
+  };
+  positions.forEach((btn) => {
+    btn.addEventListener('mouseenter', () => show(btn));
+    btn.addEventListener('focus', () => show(btn));
+    btn.addEventListener('click', () => show(btn));
+  });
+  document.querySelector('.pitch').addEventListener('mouseleave', () => {
+    if (document.activeElement && document.activeElement.classList.contains('pos')) return;
+    positions.forEach((p) => p.classList.remove('on'));
+    pitchNote.textContent = defaultNote;
+  });
+}
+
+// ---------- Stadium: walkout reveal, look switcher and auto-cycle ----------
+const stadium = document.getElementById('stadium');
+if (stadium) {
+  const spin = document.getElementById('card-spin');
+  const img = document.getElementById('pc-img');
+  const looks = [...stadium.querySelectorAll('.look')];
+  // preload all looks so the swap is instant
+  looks.forEach((b) => { const p = new Image(); p.src = b.dataset.src; });
+  const goLive = () => stadium.classList.add('live');
+  const stageObs = new IntersectionObserver((entries) => {
+    if (entries[0].isIntersecting) { setTimeout(goLive, 200); stageObs.disconnect(); }
+  }, { threshold: 0.3 });
+  stageObs.observe(stadium);
+
+  let current = 0, busy = false, auto = null;
+  const show = (i) => {
+    if (busy || i === current) return;
+    busy = true;
+    looks.forEach((b, k) => { b.classList.toggle('on', k === i); b.setAttribute('aria-pressed', k === i); });
+    if (reduceMotion) { img.src = looks[i].dataset.src; current = i; busy = false; return; }
+    spin.classList.remove('spin'); void spin.offsetWidth; spin.classList.add('spin');
+    setTimeout(() => { img.src = looks[i].dataset.src; }, 420);          // swap while the card is edge-on
+    setTimeout(() => { spin.classList.remove('spin'); current = i; busy = false; }, 950);
+  };
+  const stopAuto = () => { if (auto) { clearInterval(auto); auto = null; } };
+  looks.forEach((b, i) => b.addEventListener('click', () => { stopAuto(); show(i); }));
+  if (!reduceMotion) {
+    setTimeout(() => {
+      auto = setInterval(() => { if (!document.hidden) show((current + 1) % looks.length); }, 4500);
+    }, 3500);
+  }
+}
