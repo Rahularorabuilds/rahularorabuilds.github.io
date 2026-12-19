@@ -461,3 +461,45 @@ if (pk.zones) {
   update();
 })();
 
+
+// ---------- Numbers: a gold chart draws itself behind each figure ----------
+(() => {
+  const NS = 'http://www.w3.org/2000/svg';
+  const W = 1000, H = 500;
+  const line = (pts) => 'M' + pts.map((p) => p.map((v) => v.toFixed(1)).join(' ')).join(' L');
+  const walk = (n, y0, y1, wob, x0 = 0, x1 = W, seed = 1) => Array.from({ length: n }, (_, i) => {
+    const t = i / (n - 1), s = Math.sin(i * 1.7 + seed) * wob + Math.sin(i * .6 + seed * 2) * wob * .6;
+    return [x0 + (x1 - x0) * t, y0 + (y1 - y0) * t + (i && i < n - 1 ? s : 0)];
+  });
+  const grid = () => Array.from({ length: 6 }, (_, i) => `<line class="g" x1="0" x2="${W}" y1="${40 + i * 84}" y2="${40 + i * 84}"/>`).join('');
+  const area = (pts) => line(pts) + ` L${W} ${H} L0 ${H} Z`;
+  const build = {
+    up: () => { const p = walk(14, 430, 70, 22, 0, W, 2); return `${grid()}<path class="ar" d="${area(p)}"/><path class="ln" pathLength="1" d="${line(p)}"/><circle class="dot" cx="${p.at(-1)[0] - 6}" cy="${p.at(-1)[1]}" r="9"/>`; },
+    forecast: () => { const a = walk(9, 400, 230, 18, 0, 600, 4), f = walk(6, 230, 90, 6, 600, W, 1);
+      const band = line(f.map(([x, y], i) => [x, y - i * 14])) + ' L' + f.slice().reverse().map(([x, y], i) => `${x.toFixed(1)} ${(y + (f.length - 1 - i) * 14).toFixed(1)}`).join(' L') + ' Z';
+      return `${grid()}<path class="band" d="${band}"/><path class="ln" pathLength="1" d="${line(a)}"/><path class="ln fc" pathLength="1" d="${line(f)}"/><line class="now" x1="600" x2="600" y1="20" y2="${H}"/><text class="lbl" x="612" y="40">FORECAST</text><text class="lbl" x="20" y="40">ACTUALS</text>`; },
+    down: () => { const p = walk(12, 110, 330, 16, 0, W, 3); return `${grid()}<path class="ar" d="${area(p)}"/><path class="ln" pathLength="1" d="${line(p)}"/><circle class="dot red" cx="${p.at(-1)[0] - 6}" cy="${p.at(-1)[1]}" r="9"/>`; },
+    bars: () => { const n = 10, bw = W / n * .62; return grid() + Array.from({ length: n }, (_, i) => { const h = 380 * (1 - i * .055), x = i * (W / n) + (W / n - bw) / 2; return `<rect class="bar" style="--k:${i}" x="${x.toFixed(1)}" y="${H - h}" width="${bw.toFixed(1)}" height="${h}" rx="4"/>`; }).join(''); },
+    tiles: () => { let out = ''; for (let r = 0; r < 2; r++) for (let c = 0; c < 5; c++) { const k = r * 5 + c, x = 30 + c * 192, y = 60 + r * 220, sp = walk(6, 150, 70, 14, 16, 160, k).map(([a, b]) => [x + a, y + b]);
+      out += `<g class="tile" style="--k:${k}"><rect x="${x}" y="${y}" width="176" height="190" rx="12"/><path d="${line(sp)}"/><rect class="kpi" x="${x + 16}" y="${y + 18}" width="${50 + (k * 13) % 60}" height="12" rx="6"/></g>`; } return out; },
+  };
+  document.querySelectorAll('.nb-it[data-shape]').forEach((it) => {
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('class', 'nb-chart ' + it.dataset.shape); svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('preserveAspectRatio', 'none'); svg.setAttribute('aria-hidden', 'true');
+    svg.innerHTML = `<defs><linearGradient id="nbg-${it.dataset.shape}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3cf8f" stop-opacity=".35"/><stop offset="1" stop-color="#e3cf8f" stop-opacity="0"/></linearGradient></defs>` + build[it.dataset.shape]();
+    svg.querySelectorAll('.ar').forEach((a) => a.setAttribute('fill', `url(#nbg-${it.dataset.shape})`));
+    it.prepend(svg);
+  });
+})();
+
+// ---------- Team sheet: cards drop in, tap a card to see where the skill was used ----------
+(() => {
+  const ts = document.querySelector('.ts'); if (!ts) return;
+  const note = document.getElementById('pitch-note'), pos = ts.querySelectorAll('.pos');
+  pos.forEach((b, i) => b.style.setProperty('--k', i));
+  new IntersectionObserver((es, o) => es.forEach((e) => { if (e.isIntersecting) { ts.classList.add('in'); o.disconnect(); } }), { threshold: .25 }).observe(ts);
+  const def = note.textContent;
+  const show = (btn) => { pos.forEach((p) => p.classList.toggle('on', p === btn)); note.innerHTML = ''; const b = document.createElement('b'); b.textContent = btn.querySelector('.nm').textContent + ': '; note.append(b, btn.dataset.note.replace(/^[^:]+:\s*/, '')); };
+  pos.forEach((b) => ['mouseenter', 'focus', 'click'].forEach((ev) => b.addEventListener(ev, () => show(b))));
+  ts.querySelector('.pitch').addEventListener('mouseleave', () => { if (document.activeElement?.classList.contains('pos')) return; pos.forEach((p) => p.classList.remove('on')); note.textContent = def; });
+})();
