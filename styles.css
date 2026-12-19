@@ -560,3 +560,11 @@ body.locked .st-name { bottom: 3vh; }
   .tsr .pos { width: 78px; } .tsr .sq { height: 92px; }
 }
 @media (max-height: 760px) { .tsr .sq { height: 88px; } .tsr .pos { width: 74px; } .tsr-col { gap: 8px; } .tsr .sq b { font-size: 1.35rem; } }
+
+/* Portrait screenshot (Draft Five): framed like a phone instead of stretched full width */
+.wk-shot.tall { width: auto; right: 12vw; }
+.wk-shot.tall img { width: auto; height: min(66vh, 640px); aspect-ratio: 585 / 1100; object-fit: cover; object-position: top; border-radius: 22px; box-shadow: 0 0 0 6px #0d0d12, 0 0 0 7px rgba(255, 255, 255, .15), 0 40px 80px -30px rgba(0, 0, 0, .8); }
+@media (max-width: 900px) {
+  .wk-shot.tall { left: 50%; right: auto; top: 41%; translate: -50% 0; }
+  .wk-shot.tall img { height: 30vh; border-radius: 16px; }
+}
