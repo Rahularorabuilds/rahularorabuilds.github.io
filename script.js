@@ -181,7 +181,7 @@ const tick = () => {
   mdRows.forEach((r) => { const b = r.getBoundingClientRect(); const v = seg(vh - b.top, 0, vh * .55); r.style.setProperty('--in', v.toFixed(3)); r.classList.toggle('hit', b.top < vh * .5 && b.bottom > vh * .2); });
   { const b = mdNote.getBoundingClientRect(); litWords(mdNote, seg(vh - b.top, vh * .1, vh * .6)); }
   bdRows.forEach((r) => { const b = r.getBoundingClientRect(); r.classList.toggle('hit', b.top < vh * .55 && b.bottom > vh * .3); });
-  drift.style.setProperty('--p', progressOf(drift).toFixed(4));
+  if (drift) drift.style.setProperty('--p', progressOf(drift).toFixed(4));
   tv.style.setProperty('--p', progressOf(tv).toFixed(4));
   { const b = ct.getBoundingClientRect(); litWords(ctLit, seg(vh - b.top, vh * .15, vh * .7)); ctBig.style.setProperty('--in', seg(vh - b.top, vh * .4, vh * .85).toFixed(3)); if (b.top < vh * .4) burstOnce(); }
   // Top-bar highlight
@@ -402,7 +402,7 @@ if (pk.zones) {
   const track = document.getElementById('pb-track'), turf = document.getElementById('pb-turf'), chalk = document.getElementById('pb-chalk');
   const ball = document.getElementById('pb-ball'), played = document.getElementById('pb-played-rect');
   const net = document.getElementById('pb-netbox'), goalTxt = document.getElementById('pb-goal');
-  const STOPS = [['top', 'Kick-off'], ['journey', 'Journey'], ['numbers', 'Numbers'], ['work', 'Products'], ['case', 'Case study'], ['pitch', 'Off the pitch'], ['contact', 'Goal']]
+  const STOPS = [['top', 'Kick-off'], ['journey', 'Journey'], ['numbers', 'Numbers'], ['work', 'Products'], ['case', 'Case study'], ['pitch', 'Beyond'], ['contact', 'Goal']]
     .filter(([id]) => document.getElementById(id));
   const W = innerWidth < 700 ? 640 : 1440;           // a shorter pitch on phones keeps the ball a usable size
   svg.setAttribute("viewBox", `0 0 ${W} 118`);
