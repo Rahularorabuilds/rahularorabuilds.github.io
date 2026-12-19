@@ -514,3 +514,124 @@ if (stadium) {
     g.innerHTML = html; svg.append(g);
   });
 })();
+
+// =========================================================
+// Story scenes: confetti ball opener, journey chapters, drift
+// =========================================================
+(() => {
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const seg = (p, a, b) => clamp((p - a) / (b - a));
+  const progressOf = (el) => { const r = el.getBoundingClientRect(); return clamp(-r.top / (r.height - innerHeight)); };
+  const inView = (el) => { const r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; };
+
+  // Split lit paragraphs into words
+  document.querySelectorAll('[data-lit]').forEach((p) => {
+    p.innerHTML = p.textContent.trim().split(/\s+/).map((w) => `<span class="lw">${w.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</span>`).join(' ');
+  });
+
+  const open = document.getElementById('story');
+  const jr = document.getElementById('journey');
+  const drift = document.querySelector('.drift');
+  const words = open ? [...open.querySelectorAll('.lw')] : [];
+  const cities = open ? [...open.querySelectorAll('.st-cities span')] : [];
+
+  // ---------- Gold confetti ball (canvas) ----------
+  const cv = document.getElementById('st-ball');
+  let burst = 0, ballVisible = false, mx = 0, my = 0;
+  if (cv) {
+    const ctx = cv.getContext('2d');
+    const N = innerWidth < 700 ? 520 : 950;
+    const golds = ['#c9b37a', '#b89a55', '#e3cf8f', '#a8884a', '#f0de9e', '#d6bd78'];
+    const flakes = [];
+    for (let i = 0; i < N; i++) {
+      const y = 1 - (i / (N - 1)) * 2, rad = Math.sqrt(1 - y * y), th = i * 2.399963;
+      flakes.push({ x: Math.cos(th) * rad, y, z: Math.sin(th) * rad, s: 3 + Math.random() * 5, r: Math.random() * Math.PI, c: golds[i % golds.length],
+        j: .9 + Math.random() * .2, d: 1.5 + Math.random() * 3.5, spin: (Math.random() - .5) * 4 });
+    }
+    let W = 0, H = 0, dpr = 1;
+    const size = () => { dpr = Math.min(2, devicePixelRatio || 1); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * dpr; cv.height = H * dpr; };
+    size(); addEventListener('resize', size);
+    addEventListener('pointermove', (e) => { mx = (e.clientX / innerWidth - .5); my = (e.clientY / innerHeight - .5); }, { passive: true });
+    let rot = 0, last = performance.now();
+    const draw = (now) => {
+      const dt = Math.min(50, now - last); last = now;
+      if (ballVisible) {
+        if (!reduceMotion) rot += dt * .00025 * (1 + burst * 3);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+        const R = Math.min(W, H) * (W < 700 ? .34 : .27), cx = W / 2, cy = H * .45;
+        const ry = rot + mx * .6, rx = .25 + my * .4;
+        const cyR = Math.cos(ry), syR = Math.sin(ry), cxR = Math.cos(rx), sxR = Math.sin(rx);
+        const out = [];
+        for (const f of flakes) {
+          let x = f.x * cyR - f.z * syR, z = f.x * syR + f.z * cyR, y = f.y * cxR - z * sxR; z = f.y * sxR + z * cxR;
+          const k = f.j + burst * f.d;
+          out.push([x * k, y * k, z * k, f]);
+        }
+        out.sort((a, b) => a[2] - b[2]);
+        for (const [x, y, z, f] of out) {
+          const persp = 2.6 / (2.6 - z * .9);
+          const px = cx + x * R * persp, py = cy + y * R * persp;
+          const a = clamp((.35 + (z + 1) * .4) * (1 - burst * .9));
+          if (a <= .01) continue;
+          ctx.globalAlpha = a; ctx.fillStyle = f.c;
+          ctx.save(); ctx.translate(px, py); ctx.rotate(f.r + rot * f.spin + burst * f.spin * 2);
+          const s = f.s * persp * (W < 700 ? .8 : 1); ctx.fillRect(-s / 2, -s / 3, s, s * .66); ctx.restore();
+        }
+        ctx.globalAlpha = 1;
+      }
+      requestAnimationFrame(draw);
+    };
+    requestAnimationFrame(draw);
+  }
+
+  // Name rises when the opener comes into view
+  if (open && 'IntersectionObserver' in window) {
+    new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && open.classList.add('on')), { threshold: .25 }).observe(open);
+    open.querySelectorAll('.st-name .w').forEach((w) => [...w.children].forEach((i, n) => { i.style.transitionDelay = `${(n + (w.previousElementSibling ? 5 : 0)) * .06}s`; }));
+  } else if (open) open.classList.add('on');
+
+  // ---------- Journey ----------
+  const chs = jr ? [...jr.querySelectorAll('.jr-ch')] : [];
+  const navBtns = jr ? [...jr.querySelectorAll('.jr-nav button')] : [];
+  const sticky = jr && jr.querySelector('.jr-sticky');
+  chs.forEach((c) => c.style.setProperty('--cc', c.dataset.c));
+  navBtns.forEach((b) => b.addEventListener('click', () => {
+    const i = +b.dataset.ch, top = jr.getBoundingClientRect().top + scrollY;
+    scrollTo({ top: top + (jr.offsetHeight - innerHeight) * ((i + .55) / chs.length), behavior: reduceMotion ? 'auto' : 'smooth' });
+  }));
+
+  const tick = () => {
+    if (open) {
+      const p = progressOf(open);
+      ballVisible = inView(open);
+      burst = seg(p, .3, .62) ** 1.6;
+      open.style.setProperty('--nd', seg(p, .26, .46).toFixed(3));
+      open.style.setProperty('--dk', seg(p, .38, .56).toFixed(3));
+      open.style.setProperty('--mf', seg(p, .52, .62).toFixed(3));
+      open.classList.toggle('dk', p > .47);
+      const lit = seg(p, .58, .94) * words.length;
+      words.forEach((w, i) => w.classList.toggle('on', i < lit));
+      cities.forEach((c, i) => c.classList.toggle('on', i <= Math.floor(p * cities.length * .999)));
+    }
+    if (jr) {
+      const p = progressOf(jr), n = chs.length, f = clamp(p * n, 0, n - .0001), i = Math.floor(f), t = f - i;
+      chs.forEach((c, k) => c.classList.toggle('on', k === i));
+      navBtns.forEach((b, k) => b.classList.toggle('on', k === i));
+      const c = chs[i];
+      sticky.dataset.ch = i;
+      sticky.style.setProperty('--c', c.dataset.c); sticky.style.setProperty('--c2', c.dataset.c2);
+      sticky.style.setProperty('--sy', (i === 0 ? seg(t, 0, .3) : 1).toFixed(3));
+      c.style.setProperty('--turn', seg(t, .02, .42).toFixed(3));
+      c.style.setProperty('--wipe', seg(t, .12, .5).toFixed(3));
+      c.style.setProperty('--num', seg(t, .3, .55).toFixed(3));
+      c.style.setProperty('--cap', seg(t, .38, .6).toFixed(3));
+    }
+    if (drift) drift.style.setProperty('--p', progressOf(drift).toFixed(4));
+    const covers = (el) => { if (!el) return false; const r = el.getBoundingClientRect(); return r.top <= 1 && r.bottom >= innerHeight - 1; };
+    document.body.classList.toggle("on-stage", (covers(open) && open.classList.contains("dk")) || covers(jr) || covers(drift));
+  };
+  let queued = false;
+  addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; tick(); }); } }, { passive: true });
+  addEventListener('resize', tick);
+  tick();
+})();
