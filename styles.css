@@ -1030,3 +1030,17 @@ body.on-stage .pitchbar text { fill: rgba(242, 238, 229, .7); }
 .jr-stripe { transition: opacity .5s; }
 @media (max-width: 760px) { .season-stats div { min-width: 0; padding: 14px; flex-wrap: wrap; gap: 4px 8px; } .season-stats span { letter-spacing: .08em; } }
 .pitchbar { max-width: 100vw; overflow: hidden; }
+/* Childhood photo: punchier contrast so the face reads in the red grain */
+.jr-ch.kid .jr-img { filter: contrast(1.35) brightness(1.15) url(#duo-red) brightness(calc(.7 + var(--turn, 0) * .6)); }
+/* Kid chapter layout: face clear, text top-left, big word bottom-left (as on the reference) */
+.jr-ch.kid .jr-img { height: min(80vh, 760px); filter: contrast(1.45) brightness(1.35) url(#duo-red) brightness(calc(.85 + var(--turn, 0) * .7)); }
+.jr-ch.kid .jr-word { top: auto; bottom: 108px; left: 4vw; translate: none; rotate: -3deg; font-size: clamp(56px, 9vw, 160px); }
+.jr-ch.kid .jr-cap { top: 26vh; bottom: auto; }
+.jr-ch.kid .jr-cap h3 { display: none; }
+.jr-ch.kid .jr-num { top: 18%; }
+@media (max-width: 760px) {
+  .jr-ch.kid .jr-img { height: 60vh; bottom: 90px; }
+  .jr-ch.kid .jr-word { bottom: 96px; font-size: 16vw; }
+  .jr-ch.kid .jr-cap { top: 116px; }
+  .jr-ch.kid .jr-num { top: auto; bottom: 38%; }
+}
