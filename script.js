@@ -1,87 +1,215 @@
-// Fade sections in as they scroll into view
-const reveals = document.querySelectorAll('.reveal');
-const revealObserver = new IntersectionObserver((entries) => {
-  entries.forEach((entry) => {
-    if (entry.isIntersecting) {
-      entry.target.classList.add('in');
-      revealObserver.unobserve(entry.target);
-    }
-  });
-}, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
-reveals.forEach((el) => revealObserver.observe(el));
-
-// Count big numbers up from zero the first time they appear
+// =========================================================
+// Rahul Arora · cinematic scroll story
+// =========================================================
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const counters = document.querySelectorAll('[data-count]');
-const countObserver = new IntersectionObserver((entries) => {
-  entries.forEach((entry) => {
-    if (!entry.isIntersecting) return;
-    const el = entry.target;
-    countObserver.unobserve(el);
-    if (reduceMotion) return;
-    const target = Number(el.dataset.count);
-    const prefix = el.dataset.prefix || '';
-    const suffix = el.dataset.suffix || '';
-    const duration = 1400;
-    const start = performance.now();
-    const tick = (now) => {
-      const t = Math.min((now - start) / duration, 1);
-      const eased = 1 - Math.pow(1 - t, 3);
-      el.textContent = prefix + Math.round(target * eased) + suffix;
-      if (t < 1) requestAnimationFrame(tick);
-    };
-    requestAnimationFrame(tick);
-  });
-}, { threshold: 0.5 });
-counters.forEach((el) => countObserver.observe(el));
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const seg = (p, a, b) => clamp((p - a) / (b - a));
+const progressOf = (el) => { const r = el.getBoundingClientRect(); return clamp(-r.top / Math.max(1, r.height - innerHeight)); };
+const inView = (el) => { const r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; };
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
-// Header border once you scroll, and highlight the section you're in
-const header = document.querySelector('.site-header');
-const navLinks = document.querySelectorAll('.nav a.link');
-const sections = [...navLinks].map((a) => document.querySelector(a.getAttribute('href')));
-const onScroll = () => {
-  header.classList.toggle('scrolled', window.scrollY > 10);
-  let current = null;
-  sections.forEach((s, i) => {
-    if (s && s.getBoundingClientRect().top <= 120) current = i;
-  });
-  navLinks.forEach((a, i) => a.classList.toggle('active', i === current));
+// ---------- Stadium sound: a crowd murmur made in the browser ----------
+const soundBtn = $('#sound-btn');
+let actx = null, master = null, playing = false;
+const startCrowd = () => {
+  if (actx) { actx.resume(); return; }
+  const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+  actx = new AC(); master = actx.createGain(); master.gain.value = 0; master.connect(actx.destination);
+  const len = actx.sampleRate * 4, buf = actx.createBuffer(2, len, actx.sampleRate);
+  for (let ch = 0; ch < 2; ch++) { const d = buf.getChannelData(ch); let b0 = 0, b1 = 0, b2 = 0;
+    for (let i = 0; i < len; i++) { const w = Math.random() * 2 - 1; b0 = .99765 * b0 + w * .099; b1 = .963 * b1 + w * .2965; b2 = .57 * b2 + w * 1.0527; d[i] = (b0 + b1 + b2 + w * .1848) * .12; } }
+  const src = actx.createBufferSource(); src.buffer = buf; src.loop = true;
+  const band = actx.createBiquadFilter(); band.type = 'bandpass'; band.frequency.value = 700; band.Q.value = .6;
+  const swell = actx.createGain(); swell.gain.value = .7;
+  const lfo = actx.createOscillator(); lfo.frequency.value = .13; const amt = actx.createGain(); amt.gain.value = .25;
+  lfo.connect(amt).connect(swell.gain); src.connect(band).connect(swell).connect(master); src.start(); lfo.start();
 };
-window.addEventListener('scroll', onScroll, { passive: true });
-onScroll();
+const ramp = (v, s) => { const t = actx.currentTime; master.gain.cancelScheduledValues(t); master.gain.setValueAtTime(master.gain.value, t); master.gain.linearRampToValueAtTime(v, t + s); };
+const cheer = () => { if (!actx || !playing) return; const t = actx.currentTime; ramp(.32, .5); master.gain.linearRampToValueAtTime(.11, t + 3.2); };
+const setSound = (on) => {
+  playing = on;
+  if (on) { startCrowd(); if (actx) ramp(.11, 1.2); } else if (actx) ramp(0, .5);
+  soundBtn.classList.toggle('on', on); soundBtn.setAttribute('aria-pressed', on); $('.sound-txt', soundBtn).textContent = on ? 'Sound on' : 'Sound off';
+};
+soundBtn.addEventListener('click', () => { setSound(!playing); if (playing) cheer(); });
+window.raCheer = cheer;
 
-// Mobile menu
-const toggle = document.querySelector('.menu-toggle');
-const nav = document.querySelector('.nav');
-toggle.addEventListener('click', () => {
-  const open = nav.classList.toggle('open');
-  toggle.setAttribute('aria-expanded', open);
-});
-nav.addEventListener('click', (e) => {
-  if (e.target.closest('a')) {
-    nav.classList.remove('open');
-    toggle.setAttribute('aria-expanded', 'false');
+// ---------- Mobile menu ----------
+const menuBtn = $('#menu-btn'), menu = $('#menu');
+const setMenu = (open) => { menu.hidden = !open; menuBtn.setAttribute('aria-expanded', open); menuBtn.textContent = open ? 'Close' : 'Menu'; document.body.style.overflow = open ? 'hidden' : ''; };
+menuBtn.addEventListener('click', () => setMenu(menu.hidden));
+$$('a', menu).forEach((a) => a.addEventListener('click', () => setMenu(false)));
+
+// ---------- Words that light up as you scroll ----------
+$$('[data-lit]').forEach((p) => { p.innerHTML = p.textContent.trim().split(/\s+/).map((w) => `<span class="lw">${w.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</span>`).join(' '); });
+const litWords = (el, amount) => { const ws = $$('.lw', el); const n = amount * ws.length; ws.forEach((w, i) => w.classList.toggle('on', i < n)); };
+
+// =========================================================
+// 01 Opener: gold confetti ball assembles (loader) → enter → name
+// =========================================================
+const open = $('#top');
+const cv = $('#st-ball');
+let burst = 0, asm = 0, ballOn = true, mx = 0, my = 0;
+(() => {
+  const ctx = cv.getContext('2d');
+  const N = innerWidth < 700 ? 520 : 950;
+  const golds = ['#c9b37a', '#b89a55', '#e3cf8f', '#a8884a', '#f0de9e', '#d6bd78'];
+  const flakes = [];
+  for (let i = 0; i < N; i++) {
+    const y = 1 - (i / (N - 1)) * 2, rad = Math.sqrt(1 - y * y), th = i * 2.399963;
+    const a = Math.random() * Math.PI * 2, d = 1.4 + Math.random() * 1.6;
+    flakes.push({ x: Math.cos(th) * rad, y, z: Math.sin(th) * rad, s: 3 + Math.random() * 5, r: Math.random() * Math.PI, c: golds[i % golds.length],
+      j: .9 + Math.random() * .2, d: 1.5 + Math.random() * 3.5, spin: (Math.random() - .5) * 4, sx: Math.cos(a) * d, sy: Math.sin(a) * d, lag: Math.random() * .5 });
   }
-});
+  let W = 0, H = 0, dpr = 1;
+  const size = () => { dpr = Math.min(2, devicePixelRatio || 1); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * dpr; cv.height = H * dpr; };
+  size(); addEventListener('resize', size);
+  addEventListener('pointermove', (e) => { mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5; }, { passive: true });
+  let rot = 0, last = performance.now();
+  const ease = (t) => 1 - Math.pow(1 - t, 3);
+  const draw = (now) => {
+    const dt = Math.min(50, now - last); last = now;
+    if (ballOn) {
+      if (!reduceMotion) rot += dt * .00025 * (1 + burst * 3 + (1 - asm) * 4);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+      // Ball sits in the space above the name, never behind it
+      const nameTop = H - (innerWidth <= 900 ? 82 : 104) - Math.min(W * .15, H * .19) * .9;
+      const R = Math.min(W * (W < 700 ? .34 : .24), (nameTop - 80) * .46), cx = W / 2, cy = Math.max(R + 70, (nameTop + 40) / 2 + 10);
+      const ry = rot + mx * .6, rx = .25 + my * .4, cyR = Math.cos(ry), syR = Math.sin(ry), cxR = Math.cos(rx), sxR = Math.sin(rx);
+      const out = [];
+      for (const f of flakes) {
+        let x = f.x * cyR - f.z * syR, z = f.x * syR + f.z * cyR, y = f.y * cxR - z * sxR; z = f.y * sxR + z * cxR;
+        const k = f.j + burst * f.d, a = ease(clamp((asm - f.lag * (1 - asm)) / (1 - f.lag * .5)));
+        out.push([(x * k) * a + f.sx * (1 - a), (y * k) * a + f.sy * (1 - a), z * k * a, f]);
+      }
+      out.sort((p, q) => p[2] - q[2]);
+      for (const [x, y, z, f] of out) {
+        const persp = 2.6 / (2.6 - z * .9), px = cx + x * R * persp, py = cy + y * R * persp;
+        const al = clamp((.35 + (z + 1) * .4) * (1 - burst * .9));
+        if (al <= .01) continue;
+        ctx.globalAlpha = al; ctx.fillStyle = f.c; ctx.save(); ctx.translate(px, py); ctx.rotate(f.r + rot * f.spin + burst * f.spin * 2);
+        const s = f.s * persp * (W < 700 ? .8 : 1); ctx.fillRect(-s / 2, -s / 3, s, s * .66); ctx.restore();
+      }
+      ctx.globalAlpha = 1;
+    }
+    requestAnimationFrame(draw);
+  };
+  requestAnimationFrame(draw);
+})();
 
-// ---------- Player card: tilt and shine follow the pointer ----------
-const playerCard = document.querySelector('.player-card');
-if (playerCard && !reduceMotion) {
-  playerCard.addEventListener('pointermove', (e) => {
-    const r = playerCard.getBoundingClientRect();
-    const px = (e.clientX - r.left) / r.width;
-    const py = (e.clientY - r.top) / r.height;
-    playerCard.style.setProperty('--ry', `${(px - 0.5) * 18}deg`);
-    playerCard.style.setProperty('--rx', `${(0.5 - py) * 14}deg`);
-    playerCard.style.setProperty('--mx', `${px * 100}%`);
-    playerCard.style.setProperty('--my', `${py * 100}%`);
-  });
-  playerCard.addEventListener('pointerleave', () => {
-    ['--rx', '--ry'].forEach((p) => playerCard.style.setProperty(p, '0deg'));
-    playerCard.style.setProperty('--mx', '50%');
-    playerCard.style.setProperty('--my', '30%');
-  });
+// Loader → "Ready for kick-off?" → enter
+(() => {
+  const pct = $('#st-pct'), load = $('#st-load'), enterBox = $('#st-enter');
+  const reveal = () => { open.classList.add('on'); };
+  const unlock = (withSound) => {
+    try { sessionStorage.setItem('ra-entered', '1'); } catch (e) {}
+    if (withSound) { setSound(true); cheer(); }
+    enterBox.hidden = true; document.body.classList.remove("locked"); reveal(); requestAnimationFrame(() => window.raTick && window.raTick());
+  };
+  let seen = false; try { seen = sessionStorage.getItem('ra-entered') === '1'; } catch (e) {}
+  if (seen || new URLSearchParams(location.search).has('skipintro')) { asm = 1; load.classList.add('done'); unlock(false); return; }
+  let p = 0, loaded = document.readyState === 'complete';
+  addEventListener('load', () => { loaded = true; });
+  const step = () => {
+    p = Math.min(100, p + (loaded ? 2.6 : (p < 88 ? 1.6 : 0)));
+    asm = p / 100; pct.textContent = Math.round(p);
+    if (p < 100) return setTimeout(step, reduceMotion ? 5 : 30);
+    load.classList.add('done'); reveal();
+    setTimeout(() => { enterBox.hidden = false; $('#enter-sound').focus({ preventScroll: true }); }, 700);
+  };
+  step();
+  $('#enter-sound').addEventListener('click', () => unlock(true));
+  $('#enter-quiet').addEventListener('click', () => unlock(false));
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && document.body.classList.contains('locked') && asm >= 1) unlock(false); });
+})();
+// Stagger the letters of the name
+$$('.st-name .w').forEach((w, wi) => [...w.children].forEach((i, n) => { i.style.transitionDelay = `${(n + wi * 5) * .06}s`; }));
+
+// =========================================================
+// Scene wiring
+// =========================================================
+const words = $$('.st-manifesto .lw'), cities = $$('.st-cities span');
+const jr = $('#journey'), chs = $$('.jr-ch'), jrBtns = $$('.jr-nav button'), jrSticky = $('.jr-sticky');
+chs.forEach((c) => c.style.setProperty('--cc', c.dataset.c));
+const jumpTo = (sec, frac) => { const top = sec.getBoundingClientRect().top + scrollY; scrollTo({ top: top + (sec.offsetHeight - innerHeight) * frac, behavior: reduceMotion ? 'auto' : 'smooth' }); };
+jrBtns.forEach((b) => b.addEventListener('click', () => jumpTo(jr, (+b.dataset.ch + .55) / chs.length)));
+
+const nb = $('#numbers'), nbItems = $$('.nb-it'), nbFlag = $$('.nb-flag i'), nbI = $('#nb-i');
+const fmt = (it, t) => { const to = +it.dataset.to, v = Math.round(to * t); return `${it.dataset.pre}${v}${it.dataset.suf}`; };
+const tk = $('#toolkit'), wk = $('#work'), wkPs = $$('.wk-p');
+const cs = $('#case'), csS = $$('.cs-s'), csBars = $$('.cs-bar');
+const mdRows = $$('.md-row'), mdNote = $('.md-note'), bdRows = $$('.bd-row');
+const drift = $('.drift'), tv = $('#travel'), ct = $('#contact'), ctLit = $('.ct-in .lit'), ctBig = $('.ct-big');
+const navLinks = $$('.bar-nav a'), navTargets = navLinks.map((a) => $(a.getAttribute('href')));
+
+const tick = () => {
+  const vh = innerHeight;
+  // Opener
+  { const p = progressOf(open); ballOn = inView(open);
+    burst = seg(p, .3, .62) ** 1.6;
+    open.style.setProperty('--nd', seg(p, .2, .42).toFixed(3));
+    open.style.setProperty('--dk', seg(p, .38, .56).toFixed(3));
+    open.style.setProperty('--mf', seg(p, .52, .62).toFixed(3));
+    open.classList.toggle('dk', p > .47);
+    litWords($('.st-manifesto'), seg(p, .58, .94));
+    cities.forEach((c, i) => c.classList.toggle('on', i <= Math.floor(p * cities.length * .999)));
+    document.body.classList.toggle('on-opener', open.getBoundingClientRect().bottom > vh * .5 && p < .5); }
+  // Journey
+  { const p = progressOf(jr), n = chs.length, f = clamp(p * n, 0, n - .0001), i = Math.floor(f), t = f - i, c = chs[i];
+    chs.forEach((x, k) => x.classList.toggle('on', k === i)); jrBtns.forEach((x, k) => x.classList.toggle('on', k === i));
+    jrSticky.dataset.ch = i; jrSticky.style.setProperty('--c', c.dataset.c); jrSticky.style.setProperty('--c2', c.dataset.c2);
+    jrSticky.style.setProperty('--sy', (i === 1 ? seg(t, 0, .3) : 1).toFixed(3));
+    c.style.setProperty('--turn', seg(t, .02, .42).toFixed(3)); c.style.setProperty('--wipe', seg(t, .12, .5).toFixed(3));
+    c.style.setProperty('--num', seg(t, .3, .55).toFixed(3)); c.style.setProperty('--cap', seg(t, .38, .6).toFixed(3)); }
+  // Numbers
+  { const p = progressOf(nb), n = nbItems.length, f = clamp(p * n, 0, n - .0001), i = Math.floor(f), t = f - i;
+    nbFlag.forEach((x, k) => x.style.setProperty("--fl", seg(p, k * .04, .12 + k * .04).toFixed(3))); nb.style.setProperty("--fl3", seg(p, .1, .2).toFixed(3));
+    nbItems.forEach((it, k) => { it.classList.toggle('on', k === i); if (k === i) { const g = seg(t, 0, .45); it.style.setProperty('--in', g.toFixed(3)); $('b', it).textContent = fmt(it, g); } });
+    nbI.textContent = String(i + 1).padStart(2, '0'); }
+  // Toolkit
+  tk.style.setProperty('--p', progressOf(tk).toFixed(4));
+  // Products
+  { const p = progressOf(wk), n = wkPs.length, f = clamp(p * n, 0, n - .0001), i = Math.floor(f), t = f - i;
+    wkPs.forEach((x, k) => x.classList.toggle('on', k === i)); const c = wkPs[i];
+    c.style.setProperty('--t', t.toFixed(3)); c.style.setProperty('--in', seg(t, 0, .4).toFixed(3));
+    c.style.setProperty('--wipe', seg(t, .1, .45).toFixed(3)); c.style.setProperty('--cap', seg(t, .3, .55).toFixed(3)); }
+  // Case study
+  { const p = progressOf(cs), f = clamp(p * 1.25 * 4, 0, 3.9999), i = Math.floor(f), t = f - i;
+    csS.forEach((x, k) => { x.classList.toggle('on', k === i); if (k === i) x.style.setProperty('--fill', seg(t, 0, .6).toFixed(3)); });
+    const g = seg(p, .55, .9); csBars.forEach((b, k) => b.style.setProperty('--g', seg(g, k * .25, .5 + k * .25).toFixed(3))); }
+  // Method rows slide in from alternating sides
+  mdRows.forEach((r) => { const b = r.getBoundingClientRect(); const v = seg(vh - b.top, 0, vh * .55); r.style.setProperty('--in', v.toFixed(3)); r.classList.toggle('hit', b.top < vh * .5 && b.bottom > vh * .2); });
+  { const b = mdNote.getBoundingClientRect(); litWords(mdNote, seg(vh - b.top, vh * .1, vh * .6)); }
+  bdRows.forEach((r) => { const b = r.getBoundingClientRect(); r.classList.toggle('hit', b.top < vh * .55 && b.bottom > vh * .3); });
+  drift.style.setProperty('--p', progressOf(drift).toFixed(4));
+  tv.style.setProperty('--p', progressOf(tv).toFixed(4));
+  { const b = ct.getBoundingClientRect(); litWords(ctLit, seg(vh - b.top, vh * .15, vh * .7)); ctBig.style.setProperty('--in', seg(vh - b.top, vh * .4, vh * .85).toFixed(3)); if (b.top < vh * .4) burstOnce(); }
+  // Top-bar highlight
+  let cur = -1; navTargets.forEach((t, k) => { if (t && t.getBoundingClientRect().top < vh * .5) cur = k; });
+  navLinks.forEach((a, k) => a.classList.toggle('on', k === cur));
+};
+let queued = false;
+addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; tick(); }); } }, { passive: true });
+addEventListener('resize', tick);
+
+// ---------- Contact: gold confetti burst ----------
+let burstDone = false;
+function burstOnce() {
+  if (burstDone || reduceMotion) return; burstDone = true; cheer();
+  const c = $('#ct-burst'), x = c.getContext('2d'), dpr = Math.min(2, devicePixelRatio || 1);
+  const W = c.clientWidth, H = c.clientHeight; c.width = W * dpr; c.height = H * dpr; x.scale(dpr, dpr);
+  const golds = ['#c9b37a', '#e3cf8f', '#f0de9e', '#a8884a', '#e0321f', '#f2eee5'];
+  const ps = Array.from({ length: 260 }, () => ({ x: W * .5, y: H * .55, vx: (Math.random() - .5) * 18, vy: -Math.random() * 18 - 4, r: Math.random() * 6, vr: (Math.random() - .5) * .4, s: 4 + Math.random() * 7, c: golds[Math.floor(Math.random() * golds.length)] }));
+  let f = 0;
+  const step = () => {
+    x.clearRect(0, 0, W, H); f++;
+    ps.forEach((p) => { p.vy += .35; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.r += p.vr; x.save(); x.translate(p.x, p.y); x.rotate(p.r); x.fillStyle = p.c; x.globalAlpha = clamp(1.6 - f / 110); x.fillRect(-p.s / 2, -p.s / 3, p.s, p.s * .66); x.restore(); });
+    if (f < 180) requestAnimationFrame(step); else x.clearRect(0, 0, W, H);
+  };
+  step();
 }
+window.raTick = tick;
+tick();
 
 // ---------- Penalty game ----------
 const FACTS = [
@@ -267,165 +395,14 @@ if (pk.zones) {
   pk.again.addEventListener('click', reset);
 }
 
-// ---------- Squad: hover or tap a player to see where the skill was used ----------
-const pitchNote = document.getElementById('pitch-note');
-const positions = document.querySelectorAll('.pos');
-if (pitchNote && positions.length) {
-  const defaultNote = pitchNote.textContent;
-  const show = (btn) => {
-    positions.forEach((p) => p.classList.toggle('on', p === btn));
-    const name = btn.querySelector('.nm').textContent;
-    const rest = btn.dataset.note.replace(/^[^:]+:\s*/, '');
-    pitchNote.innerHTML = '';
-    const b = document.createElement('b');
-    b.textContent = `${name}: `;
-    pitchNote.append(b, rest);
-  };
-  positions.forEach((btn) => {
-    btn.addEventListener('mouseenter', () => show(btn));
-    btn.addEventListener('focus', () => show(btn));
-    btn.addEventListener('click', () => show(btn));
-  });
-  document.querySelector('.pitch').addEventListener('mouseleave', () => {
-    if (document.activeElement && document.activeElement.classList.contains('pos')) return;
-    positions.forEach((p) => p.classList.remove('on'));
-    pitchNote.textContent = defaultNote;
-  });
-}
-
-// ---------- Stadium: walkout reveal, look switcher and auto-cycle ----------
-const stadium = document.getElementById('stadium');
-if (stadium) {
-  const spin = document.getElementById('card-spin');
-  const img = document.getElementById('pc-img');
-  const looks = [...stadium.querySelectorAll('.look')];
-  // preload all looks so the swap is instant
-  looks.forEach((b) => { const p = new Image(); p.src = b.dataset.src; });
-  const goLive = () => stadium.classList.add('live');
-  const stageObs = new IntersectionObserver((entries) => {
-    if (entries[0].isIntersecting) { setTimeout(goLive, 200); stageObs.disconnect(); }
-  }, { threshold: 0.3 });
-  stageObs.observe(stadium);
-
-  let current = 0, busy = false, auto = null;
-  const show = (i) => {
-    if (busy || i === current) return;
-    busy = true;
-    looks.forEach((b, k) => { b.classList.toggle('on', k === i); b.setAttribute('aria-pressed', k === i); });
-    if (reduceMotion) { img.src = looks[i].dataset.src; current = i; busy = false; return; }
-    spin.classList.remove('spin'); void spin.offsetWidth; spin.classList.add('spin');
-    setTimeout(() => { img.src = looks[i].dataset.src; }, 420);          // swap while the card is edge-on
-    setTimeout(() => { spin.classList.remove('spin'); current = i; busy = false; }, 950);
-  };
-  const stopAuto = () => { if (auto) { clearInterval(auto); auto = null; } };
-  looks.forEach((b, i) => b.addEventListener('click', () => { stopAuto(); show(i); }));
-  if (!reduceMotion) {
-    setTimeout(() => {
-      auto = setInterval(() => { if (!document.hidden) show((current + 1) % looks.length); }, 4500);
-    }, 3500);
-  }
-}
-
-// =========================================================
-// Kick-off: loader → stadium entrance → site, plus stadium sound
-// =========================================================
-(() => {
-  const ko = document.getElementById('kickoff');
-  const soundBtn = document.getElementById('sound-btn');
-
-  // ----- Stadium sound: a crowd murmur made in the browser (no file to download) -----
-  let ctx = null, master = null, playing = false;
-  const startCrowd = () => {
-    if (ctx) { ctx.resume(); return; }
-    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-    ctx = new AC();
-    master = ctx.createGain(); master.gain.value = 0; master.connect(ctx.destination);
-    const len = ctx.sampleRate * 4, buf = ctx.createBuffer(2, len, ctx.sampleRate);
-    for (let ch = 0; ch < 2; ch++) {           // pinkish noise = distant crowd
-      const d = buf.getChannelData(ch); let b0 = 0, b1 = 0, b2 = 0;
-      for (let i = 0; i < len; i++) { const w = Math.random() * 2 - 1; b0 = .99765 * b0 + w * .099; b1 = .963 * b1 + w * .2965; b2 = .57 * b2 + w * 1.0527; d[i] = (b0 + b1 + b2 + w * .1848) * .12; }
-    }
-    const src = ctx.createBufferSource(); src.buffer = buf; src.loop = true;
-    const band = ctx.createBiquadFilter(); band.type = 'bandpass'; band.frequency.value = 700; band.Q.value = .6;
-    const swell = ctx.createGain(); swell.gain.value = .7;
-    const lfo = ctx.createOscillator(); lfo.frequency.value = .13; const lfoAmt = ctx.createGain(); lfoAmt.gain.value = .25;
-    lfo.connect(lfoAmt).connect(swell.gain);
-    src.connect(band).connect(swell).connect(master);
-    src.start(); lfo.start();
-  };
-  const cheer = () => {                            // a short roar, e.g. on entry or a goal
-    if (!ctx || !playing) return;
-    const t = ctx.currentTime; master.gain.cancelScheduledValues(t);
-    master.gain.setValueAtTime(master.gain.value, t);
-    master.gain.linearRampToValueAtTime(.32, t + .5); master.gain.linearRampToValueAtTime(.11, t + 3.2);
-  };
-  const setSound = (on) => {
-    playing = on;
-    if (on) { startCrowd(); if (ctx) { const t = ctx.currentTime; master.gain.cancelScheduledValues(t); master.gain.setValueAtTime(master.gain.value, t); master.gain.linearRampToValueAtTime(.11, t + 1.2); } }
-    else if (ctx) { const t = ctx.currentTime; master.gain.cancelScheduledValues(t); master.gain.setValueAtTime(master.gain.value, t); master.gain.linearRampToValueAtTime(0, t + .5); }
-    if (soundBtn) { soundBtn.classList.toggle('on', on); soundBtn.setAttribute('aria-pressed', on); soundBtn.querySelector('.sound-txt').textContent = on ? 'Sound on' : 'Sound off'; }
-    try { sessionStorage.setItem('ra-sound', on ? '1' : '0'); } catch (e) {}
-  };
-  if (soundBtn) soundBtn.addEventListener('click', () => { setSound(!playing); if (playing) cheer(); });
-  window.raCheer = cheer;                          // the bottom timeline calls this on a goal
-
-  if (!ko) return;
-  const params = new URLSearchParams(location.search);
-  let seen = false; try { seen = sessionStorage.getItem('ra-entered') === '1'; } catch (e) {}
-  if (seen || params.has('skipintro')) { ko.remove(); return; }
-
-  document.body.classList.add('ko-lock');
-  const pill = document.getElementById('ko-pill'), pct = document.getElementById('ko-pct');
-  const load = document.getElementById('ko-load'), stadium = document.getElementById('ko-stadium');
-
-  // Build the crowd once
-  const svg = document.getElementById('ko-crowd'), NS = 'http://www.w3.org/2000/svg';
-  const rows = [{ y: 150, s: .62, c: '#1a2246', cls: 'c' }, { y: 250, s: .8, c: '#131a38', cls: 'b' }, { y: 360, s: 1, c: '#0a0f24', cls: 'a' }];
-  const kits = ['#1f7a4d', '#ffd76a', '#e2549a', '#3461e8', '#ffffff'];
-  rows.forEach((r) => {
-    const g = document.createElementNS(NS, 'g'); g.setAttribute('class', 'row ' + r.cls);
-    let html = `<rect x="0" y="${r.y + 18 * r.s}" width="1440" height="420" fill="${r.c}"/>`;
-    for (let x = -20; x < 1460; x += 44 * r.s + Math.random() * 10) {
-      const h = r.y - Math.random() * 14 * r.s, hd = 15 * r.s, roll = Math.random();
-      html += `<circle cx="${x}" cy="${h}" r="${hd}" fill="${r.c}"/><rect x="${x - 22 * r.s}" y="${h + hd * .7}" width="${44 * r.s}" height="${60 * r.s}" rx="${14 * r.s}" fill="${r.c}"/>`;
-      if (roll < .16) html += `<g class="scarf" style="animation-delay:${(-Math.random() * 1.2).toFixed(2)}s"><rect x="${x - 4 * r.s}" y="${h - 48 * r.s}" width="${8 * r.s}" height="${34 * r.s}" fill="${r.c}"/><rect x="${x - 26 * r.s}" y="${h - 58 * r.s}" width="${52 * r.s}" height="${12 * r.s}" rx="3" fill="${kits[Math.floor(Math.random() * kits.length)]}" opacity=".9"/></g>`;
-      else if (roll < .26) html += `<circle class="flash" style="animation-delay:${(Math.random() * 2.6).toFixed(2)}s" cx="${x + 10 * r.s}" cy="${h - 22 * r.s}" r="${5 * r.s}" fill="#fff"/>`;
-    }
-    g.innerHTML = html; svg.append(g);
-  });
-
-  // Loader progress: runs to 90% on a timer, finishes when the page has loaded
-  let p = 0, loaded = document.readyState === 'complete';
-  window.addEventListener('load', () => { loaded = true; });
-  const tick = () => {
-    p = Math.min(p + (loaded ? 4 : (p < 90 ? 2.2 : 0)), 100);
-    pill.style.setProperty('--p', p + '%'); pct.textContent = Math.round(p) + '%';
-    if (p < 100) return setTimeout(tick, reduceMotion ? 5 : 28);
-    setTimeout(() => { load.classList.add('out'); stadium.hidden = false; document.getElementById('ko-enter-sound').focus({ preventScroll: true }); }, 250);
-  };
-  tick();
-
-  const enter = (withSound) => {
-    try { sessionStorage.setItem('ra-entered', '1'); } catch (e) {}
-    if (withSound) { setSound(true); cheer(); }
-    ko.classList.add('gone'); document.body.classList.remove('ko-lock');
-    setTimeout(() => ko.remove(), 700);
-  };
-  document.getElementById('ko-enter-sound').addEventListener('click', () => enter(true));
-  document.getElementById('ko-enter-quiet').addEventListener('click', () => enter(false));
-  document.addEventListener('keydown', function esc(e) { if (e.key === 'Escape' && document.body.contains(ko)) { enter(false); document.removeEventListener('keydown', esc); } });
-})();
-
-// =========================================================
-// Bottom ball timeline: the ball rolls toward goal as you scroll
-// =========================================================
+// ---------- Bottom ball timeline ----------
 (() => {
   const svg = document.getElementById('pb'); if (!svg) return;
   const NS = 'http://www.w3.org/2000/svg';
   const track = document.getElementById('pb-track'), turf = document.getElementById('pb-turf'), chalk = document.getElementById('pb-chalk');
   const ball = document.getElementById('pb-ball'), played = document.getElementById('pb-played-rect');
   const net = document.getElementById('pb-netbox'), goalTxt = document.getElementById('pb-goal');
-  const STOPS = [['top', 'Kick-off'], ['experience', 'Experience'], ['squad', 'Skills'], ['work', 'Work'], ['case-study', 'Case study'], ['contact', 'Goal']]
+  const STOPS = [['top', 'Kick-off'], ['journey', 'Journey'], ['numbers', 'Numbers'], ['work', 'Products'], ['case', 'Case study'], ['pitch', 'Off the pitch'], ['contact', 'Goal']]
     .filter(([id]) => document.getElementById(id));
   const W = innerWidth < 700 ? 640 : 1440;           // a shorter pitch on phones keeps the ball a usable size
   svg.setAttribute("viewBox", `0 0 ${W} 118`);
@@ -444,7 +421,7 @@ if (stadium) {
     const pt = track.getPointAtLength(len * stopT[i] * 0.985), up = i % 2 === 0;
     const g = document.createElementNS(NS, 'g'); g.setAttribute('class', 'pb-hit'); g.setAttribute('role', 'link'); g.setAttribute('tabindex', '0'); g.setAttribute('aria-label', `Go to ${name}`);
     g.innerHTML = `<circle class="pb-dot" cx="${pt.x}" cy="${pt.y}" r="11"/><text class="pb-num" x="${pt.x}" y="${pt.y}">0${i + 1}</text><text class="pb-label" x="${pt.x}" y="${up ? pt.y - 22 : pt.y + 32}" text-anchor="middle">${name}</text>`;
-    const go = () => { const el = document.getElementById(id); window.scrollTo({ top: id === 'top' ? 0 : el.getBoundingClientRect().top + scrollY - 80, behavior: reduceMotion ? 'auto' : 'smooth' }); };
+    const go = () => { const el = document.getElementById(id); window.scrollTo({ top: id === 'top' ? 0 : el.getBoundingClientRect().top + scrollY, behavior: reduceMotion ? 'auto' : 'smooth' }); };
     g.addEventListener('click', go); g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
     marks.append(g); return g;
   });
@@ -484,154 +461,3 @@ if (stadium) {
   update();
 })();
 
-// =========================================================
-// Day / night match toggle + crowd band above the footer
-// =========================================================
-(() => {
-  const btn = document.getElementById('theme-btn');
-  const apply = (dark) => {
-    if (dark) document.documentElement.dataset.theme = 'dark'; else delete document.documentElement.dataset.theme;
-    if (btn) { btn.setAttribute('aria-pressed', dark); btn.setAttribute('aria-label', dark ? 'Switch to day match (light theme)' : 'Switch to night match (dark theme)'); }
-    try { localStorage.setItem('ra-theme', dark ? 'dark' : 'light'); } catch (e) {}
-  };
-  if (btn) {
-    btn.setAttribute('aria-pressed', document.documentElement.dataset.theme === 'dark');
-    btn.addEventListener('click', () => apply(document.documentElement.dataset.theme !== 'dark'));
-  }
-
-  const svg = document.getElementById('stands'); if (!svg) return;
-  const NS = 'http://www.w3.org/2000/svg';
-  const kits = ['#1f7a4d', '#ffd76a', '#e2549a', '#3461e8', '#ffffff'];
-  [{ y: 70, s: .7, cls: 'b', c: 'var(--stand-2, #c9c3b4)' }, { y: 128, s: 1, cls: 'a', c: 'var(--stand-1, #aaa391)' }].forEach((r) => {
-    const g = document.createElementNS(NS, 'g'); g.setAttribute('class', 'row ' + r.cls);
-    let html = `<rect x="0" y="${r.y + 18 * r.s}" width="1440" height="200" fill="${r.c}"/>`;
-    for (let x = -20; x < 1460; x += 44 * r.s + Math.random() * 10) {
-      const h = r.y - Math.random() * 12 * r.s, hd = 15 * r.s, roll = Math.random();
-      html += `<circle cx="${x}" cy="${h}" r="${hd}" fill="${r.c}"/><rect x="${x - 22 * r.s}" y="${h + hd * .7}" width="${44 * r.s}" height="${60 * r.s}" rx="${14 * r.s}" fill="${r.c}"/>`;
-      if (roll < .14) html += `<g class="scarf" style="animation-delay:${(-Math.random() * 1.3).toFixed(2)}s"><rect x="${x - 4 * r.s}" y="${h - 44 * r.s}" width="${8 * r.s}" height="${30 * r.s}" fill="${r.c}"/><rect x="${x - 24 * r.s}" y="${h - 54 * r.s}" width="${48 * r.s}" height="${11 * r.s}" rx="3" fill="${kits[Math.floor(Math.random() * kits.length)]}"/></g>`;
-      else if (roll < .22) html += `<circle class="flash" style="animation-delay:${(Math.random() * 3).toFixed(2)}s" cx="${x + 9 * r.s}" cy="${h - 20 * r.s}" r="${4.5 * r.s}" fill="#fff"/>`;
-    }
-    g.innerHTML = html; svg.append(g);
-  });
-})();
-
-// =========================================================
-// Story scenes: confetti ball opener, journey chapters, drift
-// =========================================================
-(() => {
-  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
-  const seg = (p, a, b) => clamp((p - a) / (b - a));
-  const progressOf = (el) => { const r = el.getBoundingClientRect(); return clamp(-r.top / (r.height - innerHeight)); };
-  const inView = (el) => { const r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; };
-
-  // Split lit paragraphs into words
-  document.querySelectorAll('[data-lit]').forEach((p) => {
-    p.innerHTML = p.textContent.trim().split(/\s+/).map((w) => `<span class="lw">${w.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</span>`).join(' ');
-  });
-
-  const open = document.getElementById('story');
-  const jr = document.getElementById('journey');
-  const drift = document.querySelector('.drift');
-  const words = open ? [...open.querySelectorAll('.lw')] : [];
-  const cities = open ? [...open.querySelectorAll('.st-cities span')] : [];
-
-  // ---------- Gold confetti ball (canvas) ----------
-  const cv = document.getElementById('st-ball');
-  let burst = 0, ballVisible = false, mx = 0, my = 0;
-  if (cv) {
-    const ctx = cv.getContext('2d');
-    const N = innerWidth < 700 ? 520 : 950;
-    const golds = ['#c9b37a', '#b89a55', '#e3cf8f', '#a8884a', '#f0de9e', '#d6bd78'];
-    const flakes = [];
-    for (let i = 0; i < N; i++) {
-      const y = 1 - (i / (N - 1)) * 2, rad = Math.sqrt(1 - y * y), th = i * 2.399963;
-      flakes.push({ x: Math.cos(th) * rad, y, z: Math.sin(th) * rad, s: 3 + Math.random() * 5, r: Math.random() * Math.PI, c: golds[i % golds.length],
-        j: .9 + Math.random() * .2, d: 1.5 + Math.random() * 3.5, spin: (Math.random() - .5) * 4 });
-    }
-    let W = 0, H = 0, dpr = 1;
-    const size = () => { dpr = Math.min(2, devicePixelRatio || 1); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * dpr; cv.height = H * dpr; };
-    size(); addEventListener('resize', size);
-    addEventListener('pointermove', (e) => { mx = (e.clientX / innerWidth - .5); my = (e.clientY / innerHeight - .5); }, { passive: true });
-    let rot = 0, last = performance.now();
-    const draw = (now) => {
-      const dt = Math.min(50, now - last); last = now;
-      if (ballVisible) {
-        if (!reduceMotion) rot += dt * .00025 * (1 + burst * 3);
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
-        const R = Math.min(W, H) * (W < 700 ? .34 : .27), cx = W / 2, cy = H * .45;
-        const ry = rot + mx * .6, rx = .25 + my * .4;
-        const cyR = Math.cos(ry), syR = Math.sin(ry), cxR = Math.cos(rx), sxR = Math.sin(rx);
-        const out = [];
-        for (const f of flakes) {
-          let x = f.x * cyR - f.z * syR, z = f.x * syR + f.z * cyR, y = f.y * cxR - z * sxR; z = f.y * sxR + z * cxR;
-          const k = f.j + burst * f.d;
-          out.push([x * k, y * k, z * k, f]);
-        }
-        out.sort((a, b) => a[2] - b[2]);
-        for (const [x, y, z, f] of out) {
-          const persp = 2.6 / (2.6 - z * .9);
-          const px = cx + x * R * persp, py = cy + y * R * persp;
-          const a = clamp((.35 + (z + 1) * .4) * (1 - burst * .9));
-          if (a <= .01) continue;
-          ctx.globalAlpha = a; ctx.fillStyle = f.c;
-          ctx.save(); ctx.translate(px, py); ctx.rotate(f.r + rot * f.spin + burst * f.spin * 2);
-          const s = f.s * persp * (W < 700 ? .8 : 1); ctx.fillRect(-s / 2, -s / 3, s, s * .66); ctx.restore();
-        }
-        ctx.globalAlpha = 1;
-      }
-      requestAnimationFrame(draw);
-    };
-    requestAnimationFrame(draw);
-  }
-
-  // Name rises when the opener comes into view
-  if (open && 'IntersectionObserver' in window) {
-    new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && open.classList.add('on')), { threshold: .25 }).observe(open);
-    open.querySelectorAll('.st-name .w').forEach((w) => [...w.children].forEach((i, n) => { i.style.transitionDelay = `${(n + (w.previousElementSibling ? 5 : 0)) * .06}s`; }));
-  } else if (open) open.classList.add('on');
-
-  // ---------- Journey ----------
-  const chs = jr ? [...jr.querySelectorAll('.jr-ch')] : [];
-  const navBtns = jr ? [...jr.querySelectorAll('.jr-nav button')] : [];
-  const sticky = jr && jr.querySelector('.jr-sticky');
-  chs.forEach((c) => c.style.setProperty('--cc', c.dataset.c));
-  navBtns.forEach((b) => b.addEventListener('click', () => {
-    const i = +b.dataset.ch, top = jr.getBoundingClientRect().top + scrollY;
-    scrollTo({ top: top + (jr.offsetHeight - innerHeight) * ((i + .55) / chs.length), behavior: reduceMotion ? 'auto' : 'smooth' });
-  }));
-
-  const tick = () => {
-    if (open) {
-      const p = progressOf(open);
-      ballVisible = inView(open);
-      burst = seg(p, .3, .62) ** 1.6;
-      open.style.setProperty('--nd', seg(p, .26, .46).toFixed(3));
-      open.style.setProperty('--dk', seg(p, .38, .56).toFixed(3));
-      open.style.setProperty('--mf', seg(p, .52, .62).toFixed(3));
-      open.classList.toggle('dk', p > .47);
-      const lit = seg(p, .58, .94) * words.length;
-      words.forEach((w, i) => w.classList.toggle('on', i < lit));
-      cities.forEach((c, i) => c.classList.toggle('on', i <= Math.floor(p * cities.length * .999)));
-    }
-    if (jr) {
-      const p = progressOf(jr), n = chs.length, f = clamp(p * n, 0, n - .0001), i = Math.floor(f), t = f - i;
-      chs.forEach((c, k) => c.classList.toggle('on', k === i));
-      navBtns.forEach((b, k) => b.classList.toggle('on', k === i));
-      const c = chs[i];
-      sticky.dataset.ch = i;
-      sticky.style.setProperty('--c', c.dataset.c); sticky.style.setProperty('--c2', c.dataset.c2);
-      sticky.style.setProperty('--sy', (i === 0 ? seg(t, 0, .3) : 1).toFixed(3));
-      c.style.setProperty('--turn', seg(t, .02, .42).toFixed(3));
-      c.style.setProperty('--wipe', seg(t, .12, .5).toFixed(3));
-      c.style.setProperty('--num', seg(t, .3, .55).toFixed(3));
-      c.style.setProperty('--cap', seg(t, .38, .6).toFixed(3));
-    }
-    if (drift) drift.style.setProperty('--p', progressOf(drift).toFixed(4));
-    const covers = (el) => { if (!el) return false; const r = el.getBoundingClientRect(); return r.top <= 1 && r.bottom >= innerHeight - 1; };
-    document.body.classList.toggle("on-stage", (covers(open) && open.classList.contains("dk")) || covers(jr) || covers(drift));
-  };
-  let queued = false;
-  addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; tick(); }); } }, { passive: true });
-  addEventListener('resize', tick);
-  tick();
-})();

@@ -1,274 +1,89 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Rahul Arora | Strategy, Analytics &amp; Product Building</title>
-  <meta name="description" content="Rahul Arora: Strategy & Analytics professional turning messy problems into clear decisions. FP&A, data, and products built.">
-  <meta name="theme-color" content="#06080f">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rahul Arora | Strategy, Analytics & Product Building</title>
+  <meta name="description" content="Rahul Arora: Strategy & Analytics professional turning messy problems into clear decisions. FP&A, data, and products built from scratch.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Barlow+Condensed:wght@600;700;800&family=Permanent+Marker&family=Courier+Prime:wght@400;700&family=Instrument+Serif:ital@0;1&family=Cinzel:wght@700&family=Anton&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Permanent+Marker&family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
-  <script>try{if(localStorage.getItem("ra-theme")==="dark")document.documentElement.dataset.theme="dark";}catch(e){}</script>
 </head>
-<body id="top">
+<body class="locked">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="duo-red" x="0" y="0" width="100%" height="100%"><feColorMatrix type="matrix" values="0.33 0.5 0.17 0 0  0.07 0.1 0.03 0 0  0.05 0.07 0.02 0 0  0 0 0 1 0" result="red"/><feComponentTransfer in="red" result="hi"><feFuncR type="gamma" exponent="0.8" amplitude="1.5"/></feComponentTransfer><feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="1" seed="4" result="noise"/><feColorMatrix in="noise" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.2 1.05" result="dots"/><feComposite in="hi" in2="dots" operator="in" result="grainy"/><feComposite in="grainy" in2="SourceGraphic" operator="in"/></filter>
+</svg>
+<div class="grain" aria-hidden="true"></div>
 
-<!-- ============ KICK-OFF: LOADER + STADIUM ENTRANCE ============ -->
-<div class="kickoff" id="kickoff" role="dialog" aria-modal="true" aria-label="Welcome">
-  <div class="ko-load" id="ko-load">
-    <div class="ko-top"><span>RA</span><span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span></div>
-    <div class="ko-marquee" aria-hidden="true"><div>STRATEGY <span>•</span> FINANCE <span>•</span> ANALYTICS <span>•</span> BUILDER <span>•</span> STRATEGY <span>•</span> FINANCE <span>•</span> ANALYTICS <span>•</span> BUILDER <span>•</span>&nbsp;</div></div>
-    <div class="ko-pill" id="ko-pill" style="--p: 0%"><div class="ko-track"></div><b>KICK-OFF IN</b><em id="ko-pct">0%</em><img class="ko-ball" src="assets/ball-cursor.svg" alt=""></div>
-  </div>
-  <div class="ko-stadium" id="ko-stadium" hidden>
-    <div class="ko-pylon l"></div><div class="ko-pylon r"></div>
-    <div class="ko-light a"></div><div class="ko-light b"></div><div class="ko-light c"></div><div class="ko-light d"></div>
-    <div class="ko-card">
-      <div class="ko-eb">MATCHDAY · RAHUL ARORA</div>
-      <h2 class="ko-h">Ready for <em>kick-off?</em></h2>
-      <p>Strategy · Finance · Analytics · Builder</p>
-      <div class="ko-btns">
-        <button class="ko-b ko-b1" id="ko-enter-sound">Enter the stadium 🔊</button>
-        <button class="ko-b ko-b2" id="ko-enter-quiet">Enter quietly</button>
-      </div>
-    </div>
-    <div class="ko-chant" aria-hidden="true">♪ OLÉ · OLÉ · OLÉ ♪</div>
-    <div class="ko-crowd" aria-hidden="true"><svg id="ko-crowd" viewBox="0 0 1440 420" preserveAspectRatio="xMidYMax slice"></svg></div>
-  </div>
-</div>
-
-<!-- ============ TICKER ============ -->
-<div class="ticker" aria-label="Key numbers">
-  <div class="ticker-track">
-    <div class="ticker-set">
-      <span class="live">● LIVE</span>
-      <span>ENTERPRISE P&amp;L <b>$150M+</b> <em class="up">▲</em></span>
-      <span>BUSINESS PLANNED <b>$30M</b> <em class="up">▲</em></span>
-      <span>PRODUCT COGS <b>−11%</b> <em class="dn">▼</em></span>
-      <span>MANUAL EFFORT <b>−50%</b> <em class="dn">▼</em></span>
-      <span>MIS DECK <b>100 → 80 slides</b></span>
-      <span>PRODUCTS SHIPPED <b>4</b> <em class="up">▲</em></span>
-      <span>EXCEL <b>ADVANCED</b></span>
-      <span>MINI-GAME <b>try it ↓</b></span>
-    </div>
-    <div class="ticker-set" aria-hidden="true">
-      <span class="live">● LIVE</span>
-      <span>ENTERPRISE P&amp;L <b>$150M+</b> <em class="up">▲</em></span>
-      <span>BUSINESS PLANNED <b>$30M</b> <em class="up">▲</em></span>
-      <span>PRODUCT COGS <b>−11%</b> <em class="dn">▼</em></span>
-      <span>MANUAL EFFORT <b>−50%</b> <em class="dn">▼</em></span>
-      <span>MIS DECK <b>100 → 80 slides</b></span>
-      <span>PRODUCTS SHIPPED <b>4</b> <em class="up">▲</em></span>
-      <span>EXCEL <b>ADVANCED</b></span>
-      <span>MINI-GAME <b>try it ↓</b></span>
-    </div>
-  </div>
-</div>
-
-<!-- ============ HEADER ============ -->
-<header class="site-header">
-  <div class="container">
-    <a href="#top" class="logo">RAHUL ARORA</a>
-    <button class="menu-toggle" aria-label="Open menu" aria-expanded="false">☰</button>
-    <nav class="nav">
-      <div class="nav-pill">
-        <a class="link" href="#about">About</a>
-        <a class="link" href="#experience">Experience</a>
-        <a class="link" href="#squad">Skills</a>
-        <a class="link" href="#work">Work</a>
-        <a class="link" href="#case-study">Case study</a>
-        <a class="link" href="#penalty">Mini-game</a>
-        <a class="link" href="#beyond">Interests</a>
-        <a class="link" href="#travel">Travel</a>
-      </div>
-      <button class="theme-btn" id="theme-btn" aria-label="Switch to night match (dark theme)" title="Day / night match"><span class="tb-day">☀︎</span><span class="tb-night">☾</span></button>
-      <button class="sound-btn" id="sound-btn" aria-pressed="false" aria-label="Stadium sound"><span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="sound-txt">Sound off</span></button>
-      <a class="btn btn-ghost nav-cv" href="assets/Rahul-Arora-CV.pdf" target="_blank" rel="noopener">CV</a>
-      <a class="btn btn-white" href="#contact">Let's talk</a>
-    </nav>
+<!-- ============ TOP BAR (chapter names spread across the top) ============ -->
+<header class="bar">
+  <a href="#top" class="bar-logo" aria-label="Rahul Arora, back to top">RA</a>
+  <nav class="bar-nav" aria-label="Sections">
+    <a href="#journey">Journey</a><a href="#numbers">Numbers</a><a href="#toolkit">Toolkit</a><a href="#work">Products</a><a href="#case">Case study</a><a href="#play">Play</a><a href="#pitch">Off the pitch</a><a href="#contact">Contact</a>
+  </nav>
+  <div class="bar-tools">
+    <button class="snd" id="sound-btn" aria-pressed="false" aria-label="Stadium sound"><span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="sound-txt">Sound off</span></button>
+    <a class="bar-cv" href="assets/Rahul-Arora-CV.pdf" target="_blank" rel="noopener">CV</a>
+    <button class="bar-menu" id="menu-btn" aria-expanded="false" aria-controls="menu">Menu</button>
   </div>
 </header>
+<div class="menu" id="menu" hidden>
+  <a href="#journey">Journey</a><a href="#numbers">Numbers</a><a href="#toolkit">Toolkit</a><a href="#work">Products</a><a href="#case">Case study</a><a href="#play">Play</a><a href="#pitch">Off the pitch</a><a href="#contact">Contact</a>
+</div>
 
 <main>
-<div class="hero-glow" aria-hidden="true"></div>
-
-<!-- ============ HERO ============ -->
-<section class="hero">
-  <div class="container hero-grid">
-    <div class="reveal">
-      <span class="chip"><i></i>Open to Strategy, Analytics &amp; Consulting roles · 2026</span>
-      <h1>I like turning messy problems into <em>clear decisions.</em></h1>
-      <p class="lead">I'm Rahul Arora, a Strategy &amp; Analytics professional with 3+ years of experience using finance, data, and technology to solve business problems. Currently pursuing my PGP in Technology &amp; Business Management at Masters' Union.</p>
-      <p class="aside">I also build products, obsess over football data, and occasionally turn random ideas into working websites.</p>
-      <ol class="exec">
-        <li class="exec-h">Executive summary</li>
-        <li><i>01</i><span>Consolidated a <b>$150M+</b> enterprise P&amp;L into one standardized view for leadership.</span></li>
-        <li><i>02</i><span>Led FP&amp;A business partnering for a <b>$30M</b> business: forecasting, AOP and scenarios.</span></li>
-        <li><i>03</i><span>Cut product COGS by <b>11% (~$60K a year)</b> with account-level cost diagnosis.</span></li>
-      </ol>
-      <div class="actions">
-        <a class="btn btn-grad" href="#work">Explore My Work</a>
-        <a class="btn btn-ghost" href="assets/Rahul-Arora-CV.pdf" target="_blank" rel="noopener">View CV (PDF)</a>
-        <a class="btn btn-text" href="https://www.linkedin.com/in/rahul-arora-b9333b197/" target="_blank" rel="noopener">LinkedIn ↗</a>
-      </div>
-    </div>
-
-    <div class="card-stage reveal">
-      <div class="stadium" id="stadium">
-      <div class="beams" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
-      <div class="dust" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-      <div class="toty-title" aria-hidden="true">TEAM <span>OF<br>THE</span> YEAR</div>
-      <div class="card-spin" id="card-spin">
-      <div class="stage-flash" aria-hidden="true"></div>
-      <div class="player-card" tabindex="0" aria-label="Rahul Arora player card: rated 91, playmaker. Strategy 92, Analytics 94, Finance 93, Excel 99, Building 90, Football 97.">
-        <svg class="pc-frame" viewBox="0 0 300 440" aria-hidden="true">
-          <defs>
-            <linearGradient id="pc-gold" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stop-color="#fff1c4"/><stop offset=".22" stop-color="#e2bf72"/><stop offset=".45" stop-color="#9c7a3c"/>
-              <stop offset=".62" stop-color="#f6e2a8"/><stop offset=".8" stop-color="#c79c4f"/><stop offset="1" stop-color="#7c5e2a"/>
-            </linearGradient>
-            <linearGradient id="pc-gold-ray" x1="0" y1="1" x2="1" y2="0">
-              <stop offset="0" stop-color="#8a6a2e"/><stop offset=".5" stop-color="#f3d58d"/><stop offset="1" stop-color="#fff3cf"/>
-            </linearGradient>
-            <linearGradient id="pc-blue" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stop-color="#2647b8"/><stop offset=".55" stop-color="#16287a"/><stop offset="1" stop-color="#0a1446"/>
-            </linearGradient>
-            <linearGradient id="pc-shard" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stop-color="#3f6cf0"/><stop offset="1" stop-color="#14267c"/>
-            </linearGradient>
-            <linearGradient id="pc-fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0c1a5c" stop-opacity="0"/><stop offset=".35" stop-color="#0c1a5c" stop-opacity=".85"/><stop offset="1" stop-color="#081243"/></linearGradient>
-            <pattern id="pc-damask" width="34" height="34" patternUnits="userSpaceOnUse">
-              <path d="M17 3c4 5 4 9 0 14-4-5-4-9 0-14zM3 17c5-4 9-4 14 0-5 4-9 4-14 0zM17 17c5-4 9-4 14 0-5 4-9 4-14 0zM17 17c4 5 4 9 0 14-4-5-4-9 0-14z" fill="none" stroke="#7fa0ff" stroke-width=".7" opacity=".22"/>
-            </pattern>
-            <clipPath id="pc-inner-clip">
-              <path d="M150 20 C158 20 163 26 171 27 L262 27 L268 36 L268 358 L150 418 L32 358 L32 36 L38 27 L129 27 C137 26 142 20 150 20 Z"/>
-            </clipPath>
-            <clipPath id="pc-clip" clipPathUnits="objectBoundingBox">
-              <path transform="scale(0.0033333 0.0022727)" d="M150 4 C163 4 169 12 178 14 L236 14 L264 4 L258 24 L280 36 L280 364 L294 388 L266 388 L150 436 L34 388 L6 388 L20 364 L20 36 L42 24 L36 4 L64 14 L122 14 C131 12 137 4 150 4 Z"/>
-            </clipPath>
-          </defs>
-          <!-- outer gold frame with side flares -->
-          <path fill="url(#pc-gold)" d="M150 4 C163 4 169 12 178 14 L236 14 L264 4 L258 24 L280 36 L280 364 L294 388 L266 388 L150 436 L34 388 L6 388 L20 364 L20 36 L42 24 L36 4 L64 14 L122 14 C131 12 137 4 150 4 Z"/>
-          <g clip-path="url(#pc-inner-clip)">
-            <rect width="300" height="440" fill="url(#pc-blue)"/>
-            <rect width="300" height="440" fill="url(#pc-damask)"/>
-            <!-- gold rays bursting to the upper right -->
-            <polygon points="118,232 196,30 214,30" fill="url(#pc-gold-ray)" opacity=".95"/>
-            <polygon points="118,232 268,36 268,62" fill="url(#pc-gold-ray)" opacity=".9"/>
-            <polygon points="118,232 268,96 268,112" fill="url(#pc-gold-ray)" opacity=".85"/>
-            <polygon points="118,232 268,150 268,160" fill="url(#pc-gold-ray)" opacity=".75"/>
-            <!-- blue facets -->
-            <polygon points="118,232 214,27 268,27 268,36" fill="url(#pc-shard)" opacity=".85"/>
-            <polygon points="118,232 268,62 268,96" fill="url(#pc-shard)" opacity=".7"/>
-            <polygon points="118,232 268,112 268,150" fill="#1d3aa8" opacity=".6"/>
-            <polygon points="32,36 118,232 160,27" fill="#2a4fd0" opacity=".35"/>
-            <polygon points="32,200 118,232 32,300" fill="#0e1d5e" opacity=".5"/>
-            <rect y="190" width="300" height="250" fill="url(#pc-fade)"/>
-          </g>
-          <path fill="none" stroke="#c9952c" stroke-width="1.6" d="M150 20 C158 20 163 26 171 27 L262 27 L268 36 L268 358 L150 418 L32 358 L32 36 L38 27 L129 27 C137 26 142 20 150 20 Z"/>
-        </svg>
-        <div class="pc-photo"><img id="pc-img" src="assets/rahul-jersey.png" alt="" width="598" height="640"></div>
-        <div class="pc-shine" aria-hidden="true"></div>
-        <div class="pc-meta"><div class="pc-rating">91</div><div class="pc-pos pos-word">Playmaker</div></div>
-        <div class="pc-traits" aria-hidden="true">
-          <span><svg viewBox="0 0 24 24"><path d="M5 19V11M12 19V5M19 19v-6" /></svg></span>
-          <span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5" /><path d="M12 8.5l3 2.2-1.1 3.6h-3.8L9 10.7z" /></svg></span>
-          <span><svg viewBox="0 0 24 24"><path d="M13 3L6 13h5l-1 8 7-10h-5z" /></svg></span>
-        </div>
-        <div class="pc-bottom">
-          <div class="pc-name">Rahul Arora</div>
-          <div class="pc-stats">
-            <div><b>92</b><span>Strategy</span></div><div><b>99</b><span>Excel</span></div>
-            <div><b>94</b><span>Analytics</span></div><div><b>90</b><span>Building</span></div>
-            <div><b>93</b><span>Finance</span></div><div><b>97</b><span>Football</span></div>
-          </div>
-          <div class="pc-badges">
-            <span class="flag-in" title="India"><i></i></span>
-            <span class="pc-league">FP&amp;A</span>
-            <span class="pc-club" title="Masters' Union">MU</span>
-          </div>
-        </div>
-      </div>
-      </div>
-      <div class="looks" role="group" aria-label="Switch the photo on the card">
-        <span class="looks-label">Three looks, one player</span>
-        <div class="looks-row">
-          <button class="look on" data-src="assets/rahul-jersey.png" aria-pressed="true"><span class="look-face"><img src="assets/rahul-jersey.png" alt=""></span><span>Matchday</span></button>
-          <button class="look" data-src="assets/rahul-jersey-shaka.png" aria-pressed="false"><span class="look-face"><img src="assets/rahul-jersey-shaka.png" alt=""></span><span>Off-duty</span></button>
-          <button class="look" data-src="assets/rahul-cutout.png" aria-pressed="false"><span class="look-face"><img src="assets/rahul-cutout.png" alt=""></span><span>Boardroom</span></button>
-        </div>
-      </div>
-      </div>
-      <div class="float-row">
-        <div class="float-chip"><b>3× Pinnacle</b>Performer award</div>
-        <div class="float-chip"><b>4 products</b>shipped and live</div>
-      </div>
-      <p class="fun-note">⚽ A football-card-style summary of my strengths. Ratings are self-assessed, just for fun; the real numbers are below.</p>
-    </div>
-  </div>
-
-  <div class="container"><div class="scoreboard reveal"><div class="sb-top"><span>RAHUL ARORA FC</span><span>● FULL TIME</span></div><div class="bento">
-    <div class="tile reveal"><div class="k">Enterprise P&amp;L</div><div class="v" data-count="150" data-prefix="$" data-suffix="M+">$150M+</div>
-      <svg viewBox="0 0 110 40" aria-hidden="true"><path d="M0 34 L20 28 L40 30 L60 18 L80 20 L110 6" stroke="#7aa7ff"/></svg></div>
-    <div class="tile reveal"><div class="k">Business planning</div><div class="v" data-count="30" data-prefix="$" data-suffix="M">$30M</div>
-      <svg viewBox="0 0 110 40" aria-hidden="true"><path d="M0 30 L22 26 L44 22 L66 24 L88 12 L110 10" stroke="#b48cff"/></svg></div>
-    <div class="tile reveal"><div class="k">Pinnacle Performer</div><div class="v" data-count="3" data-suffix="x">3x</div>
-      <svg viewBox="0 0 110 40" aria-hidden="true"><path d="M0 32 L36 32 L36 22 L72 22 L72 10 L110 10" stroke="#c9952c"/></svg></div>
-    <div class="tile reveal"><div class="k">Years experience</div><div class="v" data-count="3" data-suffix="+">3+</div>
-      <svg viewBox="0 0 110 40" aria-hidden="true"><path d="M0 34 L30 26 L60 18 L110 8" stroke="#12a36b"/></svg></div>
-  </div></div></div>
-</section>
-
-<!-- ============ ABOUT ============ -->
-
-<!-- ============ STORY OPENER (gold confetti ball + name) ============ -->
-<section class="st-open" id="story" aria-label="Rahul Arora, the story">
+<!-- ============ 01 OPENER: confetti ball + name (first page) ============ -->
+<section class="sc st-open" id="top" aria-label="Rahul Arora">
   <div class="st-sticky">
-    <div class="st-cities" aria-hidden="true"><span>DELHI</span><span>GURGAON</span><span>RATEGAIN</span><span>MASTERS' UNION</span><span>WHAT'S NEXT</span></div>
+    <div class="st-cities" aria-hidden="true"><span>Delhi</span><span>Gurgaon</span><span>RateGain</span><span>Masters' Union</span><span>What's next</span></div>
     <canvas class="st-ball" id="st-ball" aria-hidden="true"></canvas>
-    <h2 class="st-name" aria-label="Rahul Arora"><span class="w"><i>R</i><i>A</i><i>H</i><i>U</i><i>L</i></span> <span class="w"><i>A</i><i>R</i><i>O</i><i>R</i><i>A</i></span></h2>
+    <div class="st-load" id="st-load" aria-live="polite"><span id="st-pct">0</span>%</div>
+    <div class="st-enter" id="st-enter" hidden>
+      <p>Ready for kick-off?</p>
+      <button class="enter-big" id="enter-sound">Enter the stadium <small>with sound</small></button>
+      <button class="enter-quiet" id="enter-quiet">Enter quietly</button>
+    </div>
+    <div class="st-cue" aria-hidden="true">Scroll</div>
+    <h1 class="st-name" aria-label="Rahul Arora"><span class="w"><i>R</i><i>A</i><i>H</i><i>U</i><i>L</i></span><span class="gap"></span><span class="w"><i>A</i><i>R</i><i>O</i><i>R</i><i>A</i></span></h1>
     <div class="st-dark" aria-hidden="true"></div>
     <div class="st-manifesto">
-      <h3 class="st-big">BUILT TO<br>BUILD</h3>
-      <p class="st-lit" data-lit>From balance sheets to match data, I have always wanted to know why the numbers move. Three years in FP&amp;A taught me how a business really runs. Building products taught me how to ship.</p>
-      <p class="st-lit" data-lit>A path built on curiosity, on structure, and on turning messy problems into clear decisions.</p>
-      <p class="st-lit st-cta" data-lit>Here is the story.</p>
+      <h2 class="st-big">Built to<br>build</h2>
+      <p class="lit" data-lit>I like turning messy problems into clear decisions. Three years in FP&amp;A at RateGain taught me how a business really runs. Building products taught me how to ship.</p>
+      <p class="lit" data-lit>Now at Masters' Union, open to Strategy, Analytics and Consulting roles in 2026.</p>
+      <p class="lit gold" data-lit>Here is the story.</p>
     </div>
   </div>
 </section>
 
-<!-- ============ JOURNEY CHAPTERS ============ -->
-<section class="jr" id="journey" aria-label="My journey in four chapters">
+<!-- ============ 02 JOURNEY: four chapters ============ -->
+<section class="sc jr" id="journey" aria-label="My journey in four chapters">
   <div class="jr-sticky">
-    <nav class="jr-nav" aria-label="Chapters">
-      <button data-ch="0">Delhi University</button><button data-ch="1">RateGain</button><button data-ch="2">Masters' Union</button><button data-ch="3">The builder</button>
-    </nav>
+    <nav class="jr-nav" aria-label="Chapters"><button data-ch="0">Delhi University</button><button data-ch="1">RateGain</button><button data-ch="2">Masters' Union</button><button data-ch="3">The builder</button></nav>
     <div class="jr-stripe" aria-hidden="true"></div>
     <div class="jr-stage">
       <article class="jr-ch kid" data-c="#e0321f" data-c2="#2a0905">
-        <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="duo-red" x="0" y="0" width="100%" height="100%"><feColorMatrix type="matrix" values="0.33 0.5 0.17 0 0  0.07 0.1 0.03 0 0  0.05 0.07 0.02 0 0  0 0 0 1 0" result="red"/><feComponentTransfer in="red" result="hi"><feFuncR type="gamma" exponent="0.8" amplitude="1.5"/></feComponentTransfer><feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="1" seed="4" result="noise"/><feColorMatrix in="noise" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.2 1.05" result="dots"/><feComposite in="hi" in2="dots" operator="in" result="grainy"/><feComposite in="grainy" in2="SourceGraphic" operator="in"/></filter></svg>
         <div class="jr-streaks" aria-hidden="true"></div>
         <div class="jr-word" aria-hidden="true">The roots</div>
-        <img class="jr-img duo" src="assets/rahul-kid.png" alt="Rahul as a toddler in a cap, smiling" width="598" height="820" data-kid-photo>
+        <img class="jr-img duo" src="assets/rahul-kid.png" alt="Rahul as a toddler in a cap, smiling" width="598" height="820">
         <div class="jr-num" aria-hidden="true">8.12</div>
-        <div class="jr-cap"><span>Chapter 01 · Delhi University</span><h3>The roots</h3><p>B.Com (Hons) at Deen Dayal Upadhyaya College, finishing with an 8.12 CGPA. Where spreadsheets first started making sense.</p></div>
+        <div class="jr-cap"><span>Chapter 01 · Delhi University</span><h3>The roots</h3><p>B.Com (Hons) at Deen Dayal Upadhyaya College, finishing with an 8.12 CGPA. Class XII Commerce at Modern School with 92.8%. Where spreadsheets first started making sense.</p></div>
       </article>
       <article class="jr-ch" data-c="#f08a24" data-c2="#3d2108">
         <div class="jr-word" aria-hidden="true">The grind</div>
-        <img class="jr-img" src="assets/rahul-cutout.png" alt="" width="595" height="640">
-        <div class="jr-num" aria-hidden="true">$146M</div>
-        <div class="jr-cap"><span>Chapter 02 · RateGain · 2023 to 2026</span><h3>The grind</h3><p>Analyst to Specialist in FP&amp;A. Consolidated a $146M+ enterprise P&amp;L, planned a $30M business and won Pinnacle Performer three times.</p></div>
+        <img class="jr-img" src="assets/rahul-cutout.png" alt="Rahul in a navy suit" width="595" height="640">
+        <div class="jr-num" aria-hidden="true">3×</div>
+        <div class="jr-cap"><span>Chapter 02 · RateGain · 2023 to 2026</span><h3>The grind</h3><p>Analyst, then Senior Analyst, then Specialist in FP&amp;A at a high-growth SaaS company. Three-time Pinnacle Performer.</p></div>
       </article>
       <article class="jr-ch" data-c="#4b74ff" data-c2="#0c1a4d">
         <div class="jr-word" aria-hidden="true">Level up</div>
-        <img class="jr-img" src="assets/rahul-jersey.png" alt="" width="598" height="640">
+        <img class="jr-img" src="assets/rahul-jersey.png" alt="Rahul in a white football jersey" width="598" height="640">
         <div class="jr-num" aria-hidden="true">25%</div>
-        <div class="jr-cap"><span>Chapter 03 · Masters' Union · 2026</span><h3>Level up</h3><p>PGP in Technology &amp; Business Management on a 25% Merit Scholarship, in the top 6% of 470 applicants.</p></div>
+        <div class="jr-cap"><span>Chapter 03 · Masters' Union · 2026</span><h3>Level up</h3><p>PGP in Technology &amp; Business Management on the Manoj Kohli Merit Scholarship (25%), in the top 6% of 470 applicants.</p></div>
       </article>
       <article class="jr-ch" data-c="#d9b56a" data-c2="#3a2c0c">
         <div class="jr-word" aria-hidden="true">The builder</div>
-        <img class="jr-img" src="assets/rahul-jersey-shaka.png" alt="" width="595" height="640">
+        <img class="jr-img" src="assets/rahul-jersey-shaka.png" alt="Rahul in sunglasses giving a shaka sign" width="595" height="640">
         <div class="jr-num" aria-hidden="true">4</div>
         <div class="jr-cap"><span>Chapter 04 · Now</span><h3>The builder</h3><p>Four products shipped and live, including Scoreyard and xG Labs. Built with data, design and Claude Code.</p></div>
       </article>
@@ -276,271 +91,76 @@
   </div>
 </section>
 
-<section id="about" class="band">
-  <div class="container">
-    <div class="section-head reveal">
-      <span class="eyebrow">About</span>
-      <h2>I sit somewhere between a spreadsheet, a strategy deck, and a <em>blank Figma canvas.</em></h2>
+<!-- ============ 03 THE NUMBERS ============ -->
+<section class="sc nb" id="numbers" aria-label="Impact in numbers">
+  <div class="nb-sticky">
+    <div class="nb-head"><span>RateGain · FP&amp;A · 2023 to 2026</span><h2>The numbers</h2></div>
+    <div class="nb-items">
+      <div class="nb-it" data-to="150" data-pre="$" data-suf="M+"><b>$150M+</b><h3>Enterprise P&amp;L</h3><p>Led P&amp;L consolidation across business units into one standardized view for leadership.</p></div>
+      <div class="nb-it" data-to="30" data-pre="$" data-suf="M"><b>$30M</b><h3>Business partnered</h3><p>Forecasting, the Annual Operating Plan across revenue, OPEX and COGS, and scenario analysis.</p></div>
+      <div class="nb-it" data-to="11" data-pre="−" data-suf="%"><b>−11%</b><h3>Product COGS</h3><p>An account-level diagnosis of data hosting proxy costs, worth about $60K a year.</p></div>
+      <div class="nb-it" data-to="50" data-pre="−" data-suf="%"><b>−50%</b><h3>Manual work</h3><p>Automated legacy P&amp;L models and reporting, with better accuracy and turnaround.</p></div>
+      <div class="nb-it" data-to="10" data-pre="" data-suf="+"><b>10+</b><h3>Product GMs self-serve</h3><p>Power BI reporting that let GMs explore P&amp;L and KPIs on their own, and cut a 100-slide MIS deck to 80.</p></div>
     </div>
-    <div class="two-col reveal">
-      <p>My background is in Strategic Finance and Analytics, but I enjoy working on problems that sit across business, data, technology, and product.</p>
-      <p>Whether it is understanding why costs are rising, building dashboards for leadership, evaluating an investment, or turning a random idea into a working product, I enjoy breaking ambiguous problems into something structured and useful.</p>
+    <div class="nb-count" aria-hidden="true"><span id="nb-i">01</span> / 05</div>
+    <div class="marquee" aria-label="Other problems I've worked on"><div class="mq-track"><span>DCF valuation across 8 companies</span><span>Sales pipeline analytics</span><span>Revenue forecasting</span><span>Pricing analysis</span><span>Overage billing automation</span><span>Executive dashboards</span><span>Scenario analysis</span><span>Cost optimization</span><span aria-hidden="true">DCF valuation across 8 companies</span><span aria-hidden="true">Sales pipeline analytics</span><span aria-hidden="true">Revenue forecasting</span><span aria-hidden="true">Pricing analysis</span><span aria-hidden="true">Overage billing automation</span><span aria-hidden="true">Executive dashboards</span><span aria-hidden="true">Scenario analysis</span><span aria-hidden="true">Cost optimization</span></div></div>
+  </div>
+</section>
+
+<!-- ============ 04 TOOLKIT (horizontal) ============ -->
+<section class="sc tk" id="toolkit" aria-label="Tools of the trade">
+  <div class="tk-sticky">
+    <div class="tk-head"><span>Tools of the trade · self-rated, just for fun</span><h2>The toolkit</h2></div>
+    <div class="tk-track">
+      <div class="tk-it"><em>99</em><b>Excel</b><small>Starting XI · the foundation</small></div>
+      <div class="tk-it"><em>90</em><b>Power BI</b><small>Starting XI · dashboards for 10+ GMs</small></div>
+      <div class="tk-it"><em>94</em><b>FP&amp;A</b><small>Forecasting, AOP, scenarios</small></div>
+      <div class="tk-it"><em>93</em><b>Strategy</b><small>Problem structuring</small></div>
+      <div class="tk-it sub"><em>Sub</em><b>SQL</b><small>On the bench</small></div>
+      <div class="tk-it sub"><em>Sub</em><b>DAX</b><small>On the bench</small></div>
+      <div class="tk-it sub"><em>Sub</em><b>Power Query</b><small>On the bench</small></div>
+      <div class="tk-it sub"><em>Sub</em><b>Salesforce</b><small>On the bench</small></div>
+      <div class="tk-it sub"><em>Sub</em><b>Dynamics 365</b><small>On the bench</small></div>
+      <div class="tk-it coach"><em>C</em><b>Claude</b><small>Coaching staff · built this site and xG Labs</small></div>
     </div>
-    <div class="pillars">
-      <div class="panel pillar reveal"><div class="num"><span>01</span><span>↗</span></div><h3>THINK</h3>
-        <ul><li>Strategy</li><li>Business Analysis</li><li>Financial Planning</li><li>Problem Structuring</li></ul></div>
-      <div class="panel pillar reveal"><div class="num"><span>02</span><span>↗</span></div><h3>ANALYZE</h3>
-        <ul><li>Financial Modelling</li><li>Power BI</li><li>Excel</li><li>SQL</li><li>Data Storytelling</li></ul></div>
-      <div class="panel pillar reveal"><div class="num"><span>03</span><span>↗</span></div><h3>BUILD</h3>
-        <ul><li>Dashboards</li><li>Automations</li><li>AI Experiments</li><li>Digital Products</li></ul></div>
+    <p class="tk-skills">Strategic Finance · Business Analysis · Budgeting &amp; Forecasting · Scenario Analysis · Financial Modelling · Stakeholder Management</p>
+  </div>
+</section>
+
+<!-- ============ 05 PRODUCTS ============ -->
+<section class="sc wk" id="work" aria-label="Products I've built">
+  <div class="wk-sticky">
+    <div class="wk-head"><span>Selected work</span><h2>Things I've built</h2></div>
+    <article class="wk-p" style="--pc:#2bd46f"><div class="wk-bg" style="background-image:url(assets/shot-scoreyard.jpg)"></div><a class="wk-shot" href="https://scoreyard.app/" target="_blank" rel="noopener"><img src="assets/shot-scoreyard.jpg" alt="Scoreyard home page" loading="lazy"></a><div class="wk-word" aria-hidden="true">Scoreyard</div><div class="wk-cap"><span>01 · Sports product · live</span><h3>Every game you play. One profile.</h3><p>Score football and cricket matches live, and every goal, assist, run and wicket lands on your player profile. Shipped as a real product on its own domain.</p><a class="go" href="https://scoreyard.app/" target="_blank" rel="noopener">Open Scoreyard ↗</a></div></article>
+    <article class="wk-p" style="--pc:#a77bff"><div class="wk-bg" style="background-image:url(assets/shot-xg-labs.jpg)"></div><a class="wk-shot" href="https://rahularorabuilds.github.io/xg-labs/" target="_blank" rel="noopener"><img src="assets/shot-xg-labs.jpg" alt="xG Labs dashboard" loading="lazy"></a><div class="wk-word" aria-hidden="true">xG Labs</div><div class="wk-cap"><span>02 · Football analytics</span><h3>The Premier League season, decoded.</h3><p>Live 2026/27 stats from real match data: standings, player leaderboards, expected goals, a title-race chart and pages for every team, player and match.</p><a class="go" href="https://rahularorabuilds.github.io/xg-labs/" target="_blank" rel="noopener">Open xG Labs ↗</a></div></article>
+    <article class="wk-p" style="--pc:#ffb02e"><div class="wk-bg" style="background-image:url(assets/shot-ipl-draft.jpg)"></div><a class="wk-shot" href="https://cricket-champ-creator.lovable.app/" target="_blank" rel="noopener"><img src="assets/shot-ipl-draft.jpg" alt="IPL Draft Legends game" loading="lazy"></a><div class="wk-word" aria-hidden="true">IPL Draft</div><div class="wk-cap"><span>03 · Cricket × game design</span><h3>Which season of which legend wins you the league?</h3><p>Draft 14 iconic player-seasons from 2008 to 2026, pick your XI within the overseas limit, and take on 10 rivals.</p><a class="go" href="https://cricket-champ-creator.lovable.app/" target="_blank" rel="noopener">Enter the auction ↗</a></div></article>
+    <article class="wk-p" style="--pc:#4b8bff"><div class="wk-bg" style="background-image:url(assets/shot-draft-five.jpg)"></div><a class="wk-shot" href="https://draft-legend-five.lovable.app/" target="_blank" rel="noopener"><img src="assets/shot-draft-five.jpg" alt="Draft Legend Five game" loading="lazy"></a><div class="wk-word" aria-hidden="true">Draft Five</div><div class="wk-cap"><span>04 · Football × game design</span><h3>Can your five-a-side survive ten games?</h3><p>Build a five-a-side from Champions League players across six formations and try to go 10-0.</p><a class="go" href="https://draft-legend-five.lovable.app/" target="_blank" rel="noopener">Play the game ↗</a></div></article>
+  </div>
+</section>
+
+<!-- ============ 06 CASE STUDY ============ -->
+<section class="sc cs" id="case" aria-label="Case study: cutting product COGS by 11%">
+  <div class="cs-sticky">
+    <div class="cs-head"><span>Case study · data hosting proxy costs</span><h2>Account-level diagnosis cut product COGS by 11%, about $60K a year</h2></div>
+    <div class="cs-steps">
+      <div class="cs-s"><em>01</em><b>Problem</b><p>A product's data hosting proxy costs were creating pressure on COGS.</p></div>
+      <div class="cs-s"><em>02</em><b>Diagnosis</b><p>Instead of treating it as one cost line, I broke usage down account by account to see where consumption actually came from.</p></div>
+      <div class="cs-s"><em>03</em><b>Insight</b><p>Found ways to optimize proxy usage without compromising the product.</p></div>
+      <div class="cs-s"><em>04</em><b>Impact</b><p>$60K annual reduction. 11% lower product COGS.</p></div>
+    </div>
+    <div class="cs-chart" aria-label="COGS index: 100 before, 89 after, a saving of 11">
+      <div class="cs-bar a"><i></i><b>100</b><small>COGS before (index)</small></div>
+      <div class="cs-bar s"><i></i><b>−11</b><small>Saving, about $60K a year</small></div>
+      <div class="cs-bar b"><i></i><b>89</b><small>COGS after</small></div>
     </div>
   </div>
 </section>
 
-<!-- ============ EXPERIENCE ============ -->
-<section id="experience" class="band">
-  <div class="container">
-    <div class="section-head reveal">
-      <span class="eyebrow">Experience</span>
-      <h2>Where I've <em>created impact.</em></h2>
-      <p>Three years of solving business problems inside a high-growth SaaS company.</p>
-    </div>
-    <div class="panel company sheet reveal">
-      <div class="company-head">
-        <h3>RateGain Travel Technologies</h3>
-        <span class="eyebrow muted">Feb 2023 to Mar 2026</span>
-      </div>
-      <ul class="timeline">
-        <li><i class="sq-no">10</i><strong>Specialist, FP&amp;A</strong><span>Nov 2025 to Mar 2026</span></li>
-        <li><i class="sq-no">8</i><strong>Senior Analyst, FP&amp;A</strong><span>Apr 2024 to Oct 2025</span></li>
-        <li><i class="sq-no">6</i><strong>Analyst, FP&amp;A</strong><span>Feb 2023 to Mar 2024</span></li>
-      </ul>
-      <div class="sheet-sig">3× Pinnacle Performer ★</div>
-    </div>
-    <div class="impact-grid">
-      <div class="panel impact reveal">
-        <div class="big" data-count="150" data-prefix="$" data-suffix="M+">$150M+</div>
-        <span class="eyebrow muted">Enterprise Reporting</span>
-        <p>Led enterprise-wide P&amp;L consolidation across multiple business units, improving reporting accuracy and giving leadership a standardized view of performance.</p>
-        <p>Built Power BI reporting that enabled 10+ Product GMs to independently explore P&amp;L and KPI performance.</p>
-        <p>Reduced a leadership MIS deck from roughly 100 slides to 80 by replacing static reporting with interactive dashboards.</p>
-      </div>
-      <div class="panel impact reveal">
-        <div class="big" data-count="30" data-prefix="$" data-suffix="M">$30M</div>
-        <span class="eyebrow muted">Strategic Finance</span>
-        <p>Led FP&amp;A business partnering for a $30M business, covering forecasting, planning, scenario analysis, and performance management.</p>
-        <p>Built the end-to-end Annual Operating Plan across revenue, OPEX, and COGS by synthesizing assumptions from multiple teams.</p>
-      </div>
-      <div class="panel impact reveal">
-        <div class="big" data-count="60" data-prefix="$" data-suffix="K">$60K</div>
-        <span class="eyebrow muted">Annual Cost Reduction</span>
-        <p>Diagnosed account-level data hosting proxy usage and identified opportunities to reduce annual product COGS by approximately $60K, an 11% reduction.</p>
-      </div>
-      <div class="panel impact reveal">
-        <div class="big" data-count="50" data-suffix="%">50%</div>
-        <span class="eyebrow muted">Less Manual Work</span>
-        <p>Automated legacy P&amp;L models and reporting workflows, reducing manual effort by approximately 50% while improving reporting accuracy and turnaround time.</p>
-      </div>
-    </div>
-    <div class="other reveal">
-      <span class="eyebrow muted">Other problems I've worked on</span>
-      <div class="chips">
-        <span class="chip-s">DCF valuation across 8 companies</span><span class="chip-s">Sales pipeline analytics</span>
-        <span class="chip-s">Revenue forecasting</span><span class="chip-s">Pricing analysis</span>
-        <span class="chip-s">Overage billing automation</span><span class="chip-s">Executive dashboards</span>
-        <span class="chip-s">Scenario analysis</span><span class="chip-s">Cost optimization</span>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ============ SQUAD ============ -->
-<section id="squad" class="band">
-  <div class="container">
-    <div class="section-head split reveal">
-      <div>
-        <span class="eyebrow">Skills &amp; products</span>
-        <h2>What I bring, <em>at a glance.</em></h2>
-      </div>
-      <p>Laid out like a football team sheet: products I've built at the top, core skills in the middle, and Excel as the foundation. Tap any card to see where I used it. Ratings are self-assessed, just for fun.</p>
-    </div>
-    <div class="squad">
-      <aside class="panel reveal">
-        <div class="ph">Overall rating</div><div class="squad-big">91</div><div class="fun-tag">Self-assessed · just for fun</div>
-        <div class="ph mt">At a glance</div>
-        <div class="kv"><span>Now</span><b>Masters' Union · PGP</b></div>
-        <div class="kv"><span>Previously</span><b>RateGain · FP&amp;A</b></div>
-        <div class="kv"><span>Experience</span><b>3+ years</b></div>
-        <div class="kv"><span>Awards</span><b>3× Pinnacle Performer</b></div>
-        <div class="kv"><span>Based in</span><b>Gurgaon, India</b></div>
-        <div class="note">⚡ <b>In short:</b> plays best where business, data and technology collide.</div>
-      </aside>
-
-      <div class="pitch reveal">
-        <svg class="chem" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><g>
-          <line x1="50" y1="12" x2="24" y2="30"/><line x1="50" y1="12" x2="76" y2="30"/><line x1="24" y1="30" x2="50" y2="43"/><line x1="76" y1="30" x2="50" y2="43"/>
-          <line x1="50" y1="43" x2="22" y2="58"/><line x1="50" y1="43" x2="78" y2="58"/><line x1="22" y1="58" x2="50" y2="74"/><line x1="78" y1="58" x2="50" y2="74"/></g></svg>
-        <span class="zone z-top">Products I've built</span>
-        <span class="zone z-mid">Core skills</span>
-        <span class="zone z-low">Foundation</span>
-        <button class="pos" style="left:50%;top:12%" data-note="Scoreyard: live football and cricket scoring that builds career stats. Shipped on its own domain."><span class="sq gold"><span class="in"><b>97</b><span class="ic">⚽</span><small>PRODUCT</small></span></span><span class="nm">Scoreyard</span></button>
-        <button class="pos" style="left:24%;top:30%" data-note="xG Labs: live Premier League 2026/27 standings, results, player leaderboards and expected-goals analytics."><span class="sq gold"><span class="in"><b>94</b><span class="ic">📊</span><small>PRODUCT</small></span></span><span class="nm">xG Labs</span></button>
-        <button class="pos" style="left:76%;top:30%" data-note="IPL Draft Legends: draft 14 player-seasons and chase the 2026 title."><span class="sq gold"><span class="in"><b>92</b><span class="ic">🏏</span><small>PRODUCT</small></span></span><span class="nm">IPL Draft</span></button>
-        <button class="pos" style="left:50%;top:43%" data-note="Strategy: structuring ambiguous problems, AOP, scenario analysis and DCF valuation across 8 companies."><span class="sq green"><span class="in"><b>93</b><span class="ic">🧭</span><small>SKILL</small></span></span><span class="nm">Strategy</span></button>
-        <button class="pos" style="left:22%;top:58%" data-note="FP&amp;A: $150M+ P&amp;L consolidation and business partnering for a $30M business at RateGain."><span class="sq green"><span class="in"><b>94</b><span class="ic">📈</span><small>SKILL</small></span></span><span class="nm">FP&amp;A</span></button>
-        <button class="pos" style="left:78%;top:58%" data-note="Power BI: reporting used by 10+ Product GMs; turned a 100-slide MIS deck into 80 plus dashboards."><span class="sq green"><span class="in"><b>90</b><span class="ic">🧮</span><small>SKILL</small></span></span><span class="nm">Power BI</span></button>
-        <button class="pos" style="left:50%;top:74%" data-note="Excel: automated legacy P&amp;L models and cut manual work by about 50%. Still undefeated."><span class="sq green"><span class="in"><b>99</b><span class="ic">🟩</span><small>BASE</small></span></span><span class="nm">Excel</span></button>
-        <div class="pitch-note" id="pitch-note" aria-live="polite">Tap a card to see where I used it.</div>
-      </div>
-
-      <aside class="panel reveal tools-trade">
-        <div class="ph">Tools of the trade</div>
-        <div class="tt-group"><small>Starting XI</small><ul class="tt-list">
-          <li><span class="tt-ic" style="--ic:#1f7a45">X<i>99</i></span>Excel</li>
-          <li><span class="tt-ic" style="--ic:#e8b10f;--it:#1a1a1a">BI<i>90</i></span>Power BI</li>
-        </ul></div>
-        <div class="tt-group"><small>On the bench</small><ul class="tt-list">
-          <li><span class="tt-ic" style="--ic:#2f5fbf">DAX</span>DAX</li>
-          <li><span class="tt-ic" style="--ic:#3f7f3a">PQ</span>Power Query</li>
-          <li><span class="tt-ic" style="--ic:#4a3aa8">SQL</span>SQL</li>
-          <li><span class="tt-ic" style="--ic:#1b8fd6">SF</span>Salesforce</li>
-          <li><span class="tt-ic" style="--ic:#5b5b5b">365</span>Dynamics 365</li>
-        </ul></div>
-        <div class="tt-group"><small>Coaching staff</small><ul class="tt-list wide">
-          <li><span class="tt-ic" style="--ic:#d97757">C</span><span><b>Claude</b>Built this site and xG Labs with Claude Code.</span></li>
-          <li><span class="tt-ic" style="--ic:#e5487a">L</span><span><b>Lovable</b>Prototyped Scoreyard and my draft games.</span></li>
-        </ul></div>
-        <div class="tt-group"><small>Business skills</small><div class="bench">
-          <span>Strategic Finance</span><span>Business Analysis</span><span>Budgeting &amp; Forecasting</span><span>Scenario Analysis</span><span>Financial Modelling</span><span>Stakeholder Management</span></div></div>
-      </aside>
-    </div>
-  </div>
-</section>
-
-<!-- ============ WORK ============ -->
-<section id="work" class="band">
-  <div class="container">
-    <div class="section-head reveal">
-      <span class="eyebrow">Selected work</span>
-      <h2>Things <em>I've built.</em></h2>
-      <p>Some were for work. Some were assignments. Some started because I thought, "this would be fun to build."</p>
-    </div>
-    <div class="showcase">
-      <article class="show reveal">
-        <a class="show-media theme-scoreyard" href="https://scoreyard.app/" target="_blank" rel="noopener" aria-label="Open Scoreyard">
-          <div class="browser"><div class="browser-bar"><i></i><i></i><i></i><small>scoreyard.app</small></div>
-            <img src="assets/shot-scoreyard.jpg" alt="Scoreyard home page: Every game you play. One profile." loading="lazy" width="1400" height="816"></div>
-        </a>
-        <div class="show-text">
-          <span class="eyebrow">Sports Product · Live</span>
-          <h3>Scoreyard</h3>
-          <p class="tagline">Every game you play. One profile.</p>
-          <p class="desc">Score football and cricket matches live, and every goal, assist, run and wicket lands on your player profile. One-off matches or full tournaments, built and shipped as a real product on its own domain.</p>
-          <div class="chips"><span class="chip-s">Product Thinking</span><span class="chip-s">Live Scoring</span><span class="chip-s">Football &amp; Cricket</span><span class="chip-s">AI Assisted Development</span></div>
-          <a class="btn btn-white" href="https://scoreyard.app/" target="_blank" rel="noopener">Open Scoreyard ↗</a>
-        </div>
-      </article>
-      <article class="show flip reveal">
-        <a class="show-media theme-eleven" href="https://rahularorabuilds.github.io/xg-labs/" target="_blank" rel="noopener" aria-label="Open xG Labs">
-          <div class="browser"><div class="browser-bar"><i></i><i></i><i></i><small>rahularorabuilds.github.io/xg-labs</small></div>
-            <img src="assets/shot-xg-labs.jpg" alt="xG Labs: Premier League 2026/27 overview with title race, goals and form." loading="lazy" width="1400" height="816"></div>
-        </a>
-        <div class="show-text">
-          <span class="eyebrow">Football Analytics</span>
-          <h3>xG Labs</h3>
-          <p class="tagline">The Premier League season, decoded.</p>
-          <p class="desc">Live Premier League 2026/27 stats built from real match data: standings, results, player leaderboards and expected-goals (xG) analytics, plus a week-by-week title-race chart, form tracker and pages for every team, player and match.</p>
-          <div class="chips"><span class="chip-s">Sports Analytics</span><span class="chip-s">Expected Goals (xG)</span><span class="chip-s">Live Data</span><span class="chip-s">Data Visualization</span></div>
-          <a class="btn btn-white" href="https://rahularorabuilds.github.io/xg-labs/" target="_blank" rel="noopener">Open xG Labs ↗</a>
-        </div>
-      </article>
-      <article class="show reveal">
-        <a class="show-media theme-ipl" href="https://cricket-champ-creator.lovable.app/" target="_blank" rel="noopener" aria-label="Open IPL Draft Legends">
-          <div class="browser"><div class="browser-bar"><i></i><i></i><i></i><small>cricket-champ-creator.lovable.app</small></div>
-            <img src="assets/shot-ipl-draft.jpg" alt="IPL Draft Legends home page with a stadium at night." loading="lazy" width="1400" height="816"></div>
-        </a>
-        <div class="show-text">
-          <span class="eyebrow">Cricket × Game Design</span>
-          <h3>IPL Draft Legends</h3>
-          <p class="tagline">Which season of which legend wins you the league?</p>
-          <p class="desc">Draft 14 iconic player-seasons from 2008 to 2026, pick your XI within the overseas limit, and take them through a full league against 10 rivals. A game about player evaluation and squad balance.</p>
-          <div class="chips"><span class="chip-s">Game Design</span><span class="chip-s">Cricket Analytics</span><span class="chip-s">Player Evaluation</span><span class="chip-s">Interactive UX</span></div>
-          <a class="btn btn-white" href="https://cricket-champ-creator.lovable.app/" target="_blank" rel="noopener">Enter the Auction ↗</a>
-        </div>
-      </article>
-      <article class="show flip reveal">
-        <a class="show-media theme-draft" href="https://draft-legend-five.lovable.app/" target="_blank" rel="noopener" aria-label="Open Draft Legend Five">
-          <div class="phone"><img src="assets/shot-draft-five.jpg" alt="Draft Legend Five on a phone: UCL Draft, go 10-0." loading="lazy" width="585" height="1100"></div>
-        </a>
-        <div class="show-text">
-          <span class="eyebrow">Football × Game Design</span>
-          <h3>Draft Legend Five</h3>
-          <p class="tagline">Can your five-a-side survive ten games?</p>
-          <p class="desc">Build a five-a-side team from Champions League players across six formations, then see if your squad can go 10-0. A mobile-first game mixing football knowledge, probability and player ratings.</p>
-          <div class="chips"><span class="chip-s">Game Design</span><span class="chip-s">Football Analytics</span><span class="chip-s">Mobile First</span><span class="chip-s">Interactive UX</span></div>
-          <a class="btn btn-grad" href="https://draft-legend-five.lovable.app/" target="_blank" rel="noopener">Play the Game ↗</a>
-        </div>
-      </article>
-    </div>
-  </div>
-</section>
-
-<!-- ============ CASE STUDY + SCOUTING ============ -->
-<section id="case-study" class="band">
-  <div class="container">
-    <div class="section-head split reveal">
-      <div>
-        <span class="eyebrow">Case study &amp; scouting report</span>
-        <h2>From data <em>to decision.</em></h2>
-      </div>
-      <p>The way a consulting deck would tell it: action title first, evidence below.</p>
-    </div>
-    <div class="board">
-      <div class="panel slide reveal">
-        <div class="action-title">Account-level diagnosis cut product COGS by 11%, about $60K a year</div>
-        <div class="src">Case study · data hosting proxy costs</div>
-        <div class="steps">
-          <div><i>01</i><b>PROBLEM</b><span>A product's data hosting proxy costs were creating pressure on COGS.</span></div>
-          <div><i>02</i><b>DIAGNOSIS</b><span>Instead of treating it as one cost line, I broke usage down account by account to see where consumption actually came from.</span></div>
-          <div><i>03</i><b>INSIGHT</b><span>Found ways to optimize proxy usage without compromising the product.</span></div>
-          <div><i>04</i><b>IMPACT</b><span>$60K annual reduction. 11% lower product COGS.</span></div>
-        </div>
-        <div class="wf" aria-label="Waterfall chart: COGS index 100, minus 11, equals 89">
-          <div class="wf-bar before" style="left:4%;bottom:0;height:100%"><span>100</span></div>
-          <div class="wf-bar save" style="left:38%;bottom:89%;height:11%"><span>−11</span></div>
-          <div class="wf-bar after" style="left:72%;bottom:0;height:89%"><span>89</span></div>
-        </div>
-        <div class="wfl"><span>COGS before (index)</span><span>Saving: ~$60K / year</span><span>COGS after</span></div>
-      </div>
-      <div class="panel slide scout reveal">
-        <div class="stamp-row"><span class="stamp">Scouting report</span><span class="fun-tag inline">Self-assessed · just for fun</span></div>
-        <div class="sc-top">
-          <img src="assets/rahul-arora.jpg" alt="" width="64" height="64">
-          <div><div class="sc-name">Rahul Arora</div><div class="muted small">Playmaker · Gurgaon, India · Available 2026</div></div>
-          <div class="sc-ovr"><b>91</b><small>OVERALL</small></div>
-        </div>
-        <div class="srow"><span>Problem structuring</span><div class="t"><i style="--w:92%"></i></div><b>92</b></div>
-        <div class="srow"><span>Financial modelling</span><div class="t"><i style="--w:93%"></i></div><b>93</b></div>
-        <div class="srow"><span>Data &amp; BI</span><div class="t"><i style="--w:94%"></i></div><b>94</b></div>
-        <div class="srow"><span>Stakeholders</span><div class="t"><i style="--w:88%"></i></div><b>88</b></div>
-        <div class="srow"><span>Product building</span><div class="t"><i style="--w:90%"></i></div><b>90</b></div>
-        <div class="srow"><span>Excel</span><div class="t"><i style="--w:99%"></i></div><b>99</b></div>
-        <p class="strengths"><b>Strengths:</b> ambiguous problems, finance + data, turning analysis into tools people actually use.</p>
-        <p class="fun-note left">The ratings are my own take, not an official scouting report. The evidence is in the case study and experience sections.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ============ PENALTY GAME ============ -->
-<section id="penalty" class="band">
-  <div class="container">
-    <div class="section-head reveal">
-      <span class="eyebrow">Mini-game</span>
-      <h2>Take a penalty, <em>unlock a fact.</em></h2>
-      <p>Click a spot in the goal to shoot. Beat the keeper and unlock a fact about data, Excel, financial modelling or dashboards.</p>
-    </div>
-    <div class="pk-wrap reveal">
+<!-- ============ 07 PLAY: penalty game ============ -->
+<section class="sc play" id="play" aria-label="Mini-game: take a penalty, unlock a fact">
+  <div class="wrap">
+    <div class="play-head"><span>Mini-game</span><h2 class="reveal-up">Take a penalty</h2><p>Click a spot in the goal to shoot. Every goal unlocks a finance fact or a consulting-framework question.</p></div>
+    <div class="pk-wrap">
       <div class="pk-pitch">
         <div class="pk-score" aria-live="polite">
           <div><small>Goals</small><b id="pk-goals">0</b></div>
@@ -568,95 +188,40 @@
         <div class="pk-banner" id="pk-banner" aria-hidden="true"></div>
         <p class="pk-hint" id="pk-hint">Aim anywhere in the goal. Corners are harder to save.</p>
       </div>
-      <aside class="panel pk-fact" id="pk-fact" aria-live="polite">
+      <aside class="pk-fact" id="pk-fact" aria-live="polite">
         <div class="pkf-badge" aria-hidden="true">?</div>
         <div class="pkf-body"><span class="eyebrow" id="pk-fact-cat">Fact locker</span>
         <h3 id="pk-fact-title">Score to unlock</h3>
         <p id="pk-fact-text">Every goal unlocks a finance fact or a consulting-framework question. No repeats until you've seen them all.</p></div>
-        <button class="btn btn-white" id="pk-again" hidden>Shoot again</button>
+        <button class="go" id="pk-again" hidden>Shoot again</button>
       </aside>
+
     </div>
   </div>
 </section>
 
-<!-- ============ APPROACH ============ -->
-<section id="approach" class="band">
-  <div class="container">
-    <div class="section-head reveal">
-      <span class="eyebrow">Method</span>
-      <h2>How I approach <em>problems.</em></h2>
-    </div>
-    <div class="four">
-      <div class="panel reveal"><span class="n">01</span><h3>UNDERSTAND</h3><p>What problem are we actually solving?</p></div>
-      <div class="panel reveal"><span class="n">02</span><h3>STRUCTURE</h3><p>Break ambiguity into manageable pieces.</p></div>
-      <div class="panel reveal"><span class="n">03</span><h3>ANALYZE</h3><p>Use data to separate signal from noise.</p></div>
-      <div class="panel reveal"><span class="n">04</span><h3>BUILD</h3><p>Turn the insight into something people can actually use.</p></div>
-    </div>
-    <p class="closing reveal">My favourite problems are the ones where the answer is not immediately obvious.</p>
+<!-- ============ 08 METHOD ============ -->
+<section class="sc md" id="method" aria-label="How I approach problems">
+  <div class="md-list">
+    <div class="md-row"><em>01</em><b>Understand</b><p>What problem are we actually solving?</p></div>
+    <div class="md-row"><em>02</em><b>Structure</b><p>Break ambiguity into manageable pieces.</p></div>
+    <div class="md-row"><em>03</em><b>Analyze</b><p>Use data to separate signal from noise.</p></div>
+    <div class="md-row"><em>04</em><b>Build</b><p>Turn the insight into something people can actually use.</p></div>
+  </div>
+  <p class="md-note lit" data-lit>My favourite problems are the ones where the answer is not immediately obvious.</p>
+</section>
+
+<!-- ============ 09 OFF THE PITCH: interests + drift + travel ============ -->
+<section class="sc bd" id="pitch" aria-label="Beyond the spreadsheet">
+  <div class="bd-list">
+    <div class="bd-row" style="--c:#e0321f"><b>Football</b><p>Represented school at IPSC and district-level tournaments. Football eventually followed me from the pitch into my dashboards.</p></div>
+    <div class="bd-row" style="--c:#f08a24"><b>Taekwondo</b><p>Black belt. A very long way of learning that consistency usually beats motivation.</p></div>
+    <div class="bd-row" style="--c:#d9b56a"><b>Theatre</b><p>Vice President of Parvaaz Theatre Club. Performed at Kamani Auditorium in a Hindi Academy Delhi showcase, and won 1st place in Biz Street Play.</p></div>
+    <div class="bd-row" style="--c:#4b74ff"><b>Campus</b><p>Core team member of the Socio-Cultural Club at Masters' Union, helping run large-scale campus experiences.</p></div>
   </div>
 </section>
 
-<!-- ============ EDUCATION ============ -->
-<section id="education" class="band">
-  <div class="container">
-    <div class="section-head reveal">
-      <span class="eyebrow">Education</span>
-      <h2>Education.</h2>
-    </div>
-    <div class="edu-grid">
-      <div class="panel ticket reveal"><div class="tk-main">
-        <div class="edu-head"><h3>Masters' Union</h3><span class="eyebrow muted">2026 to Present • Gurgaon</span></div>
-        <p>PGP in Technology &amp; Business Management</p>
-        <div class="chips"><span class="chip-s gold">Manoj Kohli Merit Based Scholarship</span><span class="chip-s">25% Scholarship</span><span class="chip-s">Top 6% of 470 applicants</span></div>
-      </div><div class="tk-stub">SEAT<b>25%</b>SCHOLAR</div>
-      </div>
-      <div class="panel ticket reveal"><div class="tk-main">
-        <h3>Delhi University</h3>
-        <p>Deen Dayal Upadhyaya College<br>B.Com (Hons)</p>
-        <p class="score">CGPA: 8.122</p>
-      </div><div class="tk-stub">CGPA<b>8.12</b>B.COM</div>
-      </div>
-      <div class="panel wide ticket reveal"><div class="tk-main">
-        <h3>Modern School</h3>
-        <p>Class XII Commerce: 92.8% · Vice President, Parvaaz Theatre Club</p>
-      </div><div class="tk-stub">XII<b>92.8%</b>COMMERCE</div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ============ BEYOND ============ -->
-<section id="beyond" class="band">
-  <div class="container">
-    <div class="section-head reveal">
-      <span class="eyebrow">Interests</span>
-      <h2>Beyond the <em>spreadsheet.</em></h2>
-    </div>
-    <div class="beyond-grid">
-      <div class="panel reveal"><span class="eyebrow">Football</span>
-        <h3>Represented school at IPSC and district-level football tournaments.</h3>
-        <p>Football eventually followed me from the pitch into my dashboards.</p></div>
-      <div class="panel reveal"><span class="eyebrow">Taekwondo</span>
-        <h3>Black Belt in Taekwondo.</h3>
-        <p>A very long way of learning that consistency usually beats motivation.</p></div>
-      <div class="panel reveal"><span class="eyebrow">Theatre &amp; Creativity</span>
-        <h3>Vice President of Parvaaz Theatre Club.</h3>
-        <p>Performed at Kamani Auditorium as part of a Hindi Academy Delhi cultural showcase. Won 1st Place in Biz Street Play by creating and pitching an impromptu product advertisement.</p></div>
-      <div class="panel reveal"><span class="eyebrow">Campus</span>
-        <h3>Core Team Member of the Socio-Cultural Club at Masters' Union.</h3>
-        <p>Helping organize large-scale campus experiences.</p></div>
-    </div>
-    <div class="chips reveal">
-      <span class="chip-s">Football</span><span class="chip-s">Cooking</span><span class="chip-s">Events</span><span class="chip-s">Product Ideas</span>
-      <span class="chip-s">Data</span><span class="chip-s">Music</span><span class="chip-s">Building Random Things</span>
-    </div>
-  </div>
-</section>
-
-<!-- ============ TRAVEL ============ -->
-
-<!-- ============ OFF THE PITCH (drifting photos) ============ -->
-<section class="drift" aria-label="Off the pitch">
+<section class="sc drift" aria-label="Travel photos">
   <div class="drift-sticky">
     <figure style="--y:8%;--x:6%;--sp:1.1;--w:24vw"><img src="assets/travel/bali-sunrise-24.jpg" alt="" loading="lazy"></figure>
     <figure style="--y:12%;--x:62%;--sp:.7;--w:20vw"><img src="assets/travel/thailand-23.jpg" alt="" loading="lazy"></figure>
@@ -668,99 +233,38 @@
   </div>
 </section>
 
-<section id="travel" class="band">
-  <div class="container">
-    <div class="section-head split reveal">
-      <div>
-        <span class="eyebrow">Travel</span>
-        <h2>Places <em>I've been.</em></h2>
-      </div>
-      <p>5 countries, 2 continents and 6 trips so far.</p>
-    </div>
-    <div class="season-stats reveal">
-      <div><b data-count="5">5</b><span>Countries</span></div>
-      <div><b data-count="6">6</b><span>Trips</span></div>
-      <div><b data-count="2">2</b><span>Continents</span></div>
-      <div><b>'23–'26</b><span>Seasons</span></div>
-    </div>
-    <div class="away-grid">
-      <figure class="away a-china reveal">
-        <img src="assets/travel/china-26.jpg" alt="Rahul by the river at night with a lit-up city skyline in China" loading="lazy" width="1300" height="731">
-        <figcaption><span class="fx">Trip 06</span><strong>China <em>'26</em></strong><small>City lights along the river at night.</small></figcaption>
-      </figure>
-      <figure class="away a-ph reveal">
-        <img src="assets/travel/philippines-25.jpg" alt="Rahul on a boat deck over turquoise water in the Philippines" loading="lazy" width="1300" height="1173">
-        <figcaption><span class="fx">Trip 05</span><strong>Philippines <em>'25</em></strong><small>Turquoise water as far as you can see.</small></figcaption>
-      </figure>
-      <figure class="away a-th reveal">
-        <img src="assets/travel/thailand-23.jpg" alt="Rahul relaxing in a jungle hot spring in Thailand" loading="lazy" width="1000" height="1333">
-        <figcaption><span class="fx">Trip 01</span><strong>Thailand <em>'23</em></strong><small>Jungle hot springs. Full recovery mode.</small></figcaption>
-      </figure>
-      <figure class="away a-au reveal">
-        <img src="assets/travel/australia-24.jpg" alt="Rahul standing on a sandstone cliff edge facing the ocean in Australia" loading="lazy" width="1000" height="1333">
-        <figcaption><span class="fx">Trip 04</span><strong>Australia <em>'24</em></strong><small>Cliff edge, open ocean, big sky.</small></figcaption>
-      </figure>
-      <figure class="away a-bs reveal">
-        <img src="assets/travel/bali-sunrise-24.jpg" alt="Rahul at a mountain summit at sunrise above the clouds in Bali" loading="lazy" width="1000" height="1333">
-        <figcaption><span class="fx">Trip 03</span><strong>Bali <em>'24</em></strong><small>Up before dawn for the summit sunrise.</small></figcaption>
-      </figure>
-      <figure class="away a-bb reveal">
-        <img src="assets/travel/bali-beach-24.jpg" alt="Rahul at a beach club in Bali holding two large drinks" loading="lazy" width="1000" height="1333">
-        <figcaption><span class="fx">Trip 02</span><strong>Bali <em>'24</em></strong><small>Beach club. Two drinks. No regrets.</small></figcaption>
-      </figure>
-      <div class="away a-next panel reveal">
-        <span class="eyebrow">Next trip</span>
-        <strong>To be announced</strong>
-        <p>Always open to recommendations. Where should I go next?</p>
-      </div>
+<section class="sc tv" id="travel" aria-label="Places I've been">
+  <div class="tv-sticky">
+    <div class="tv-head"><span>5 countries · 6 trips · 2 continents · '23 to '26</span><h2>Away days</h2></div>
+    <div class="tv-track">
+      <figure class="tv-it"><img src="assets/travel/thailand-23.jpg" alt="Rahul in a jungle hot spring in Thailand" loading="lazy"><figcaption><em>Trip 01</em><b>Thailand '23</b><small>Jungle hot springs. Full recovery mode.</small></figcaption></figure>
+      <figure class="tv-it"><img src="assets/travel/bali-beach-24.jpg" alt="Rahul at a beach club in Bali" loading="lazy"><figcaption><em>Trip 02</em><b>Bali '24</b><small>Beach club. Two drinks. No regrets.</small></figcaption></figure>
+      <figure class="tv-it"><img src="assets/travel/bali-sunrise-24.jpg" alt="Sunrise from a summit in Bali" loading="lazy"><figcaption><em>Trip 03</em><b>Bali '24</b><small>Up before dawn for the summit sunrise.</small></figcaption></figure>
+      <figure class="tv-it"><img src="assets/travel/australia-24.jpg" alt="Rahul on a cliff edge over the ocean in Australia" loading="lazy"><figcaption><em>Trip 04</em><b>Australia '24</b><small>Cliff edge, open ocean, big sky.</small></figcaption></figure>
+      <figure class="tv-it"><img src="assets/travel/philippines-25.jpg" alt="Turquoise water in the Philippines" loading="lazy"><figcaption><em>Trip 05</em><b>Philippines '25</b><small>Turquoise water as far as you can see.</small></figcaption></figure>
+      <figure class="tv-it"><img src="assets/travel/china-26.jpg" alt="Rahul by the river at night in China" loading="lazy"><figcaption><em>Trip 06</em><b>China '26</b><small>City lights along the river at night.</small></figcaption></figure>
+      <figure class="tv-it tba"><div>?</div><figcaption><em>Trip 07</em><b>To be announced</b><small>Always open to recommendations.</small></figcaption></figure>
     </div>
   </div>
 </section>
 
-<!-- ============ INTENT ============ -->
-<section id="intent" class="intent">
-  <div class="container">
-    <h2 class="reveal">I'm interested in problems where business, data, and technology <em>collide.</em></h2>
-    <div class="two-col reveal">
-      <p>I'm currently exploring opportunities across Strategy, Business Analytics, Consulting, Strategic Finance, and high-growth technology businesses.</p>
-      <p>I am particularly drawn to roles where I can work on ambiguous problems, combine quantitative analysis with business judgment, and contribute to decisions that actually move the business.</p>
-    </div>
-    <div class="chips reveal">
-      <span class="chip-s on">Strategy</span><span class="chip-s">Analytics</span><span class="chip-s">Consulting</span><span class="chip-s">Strategic Finance</span><span class="chip-s">Technology</span>
-    </div>
-  </div>
-</section>
-
-<!-- ============ CONTACT ============ -->
-<section id="contact" class="band contact">
-  <div class="container">
-    <div class="reveal">
-      <h2>Have an interesting <em>problem?</em></h2>
-      <p class="sub">I'd probably like to hear about it.</p>
-      <div class="actions">
-        <a class="btn btn-grad" href="https://www.linkedin.com/in/rahul-arora-b9333b197/" target="_blank" rel="noopener">Message on LinkedIn ↗</a>
-        <a class="btn btn-ghost" href="assets/Rahul-Arora-CV.pdf" target="_blank" rel="noopener">View CV (PDF)</a>
-      </div>
-    </div>
-    <div class="contact-meta reveal">
-      <div><span class="eyebrow muted">Name</span><b>Rahul Arora</b></div>
-      <div><span class="eyebrow muted">Based in</span><b>Gurgaon, India</b></div>
+<!-- ============ 10 CONTACT ============ -->
+<section class="sc ct" id="contact" aria-label="Contact">
+  <canvas class="ct-burst" id="ct-burst" aria-hidden="true"></canvas>
+  <div class="ct-in">
+    <span>What's next</span>
+    <p class="lit" data-lit>I'm interested in problems where business, data and technology collide: Strategy, Business Analytics, Consulting, Strategic Finance and high-growth technology businesses.</p>
+    <h2 class="ct-big"><span>Let's</span> <span>talk</span></h2>
+    <div class="ct-go">
+      <a class="go big" href="https://www.linkedin.com/in/rahul-arora-b9333b197/" target="_blank" rel="noopener">Message on LinkedIn ↗</a>
+      <a class="go" href="assets/Rahul-Arora-CV.pdf" target="_blank" rel="noopener">View CV (PDF)</a>
     </div>
   </div>
+  <footer class="ft"><span>Rahul Arora © 2026 · Gurgaon, India</span><span>Strategy × Analytics × Building</span></footer>
 </section>
 </main>
 
-<!-- ============ STADIUM CROWD BAND ============ -->
-<div class="stands" aria-hidden="true"><svg id="stands" viewBox="0 0 1440 160" preserveAspectRatio="xMidYMax slice"></svg></div>
-
-<footer>
-  <div class="container">
-    <div>Rahul Arora © 2026<small>Built with curiosity, caffeine, and an unreasonable number of browser tabs.</small></div>
-    <span class="eyebrow muted">Strategy × Analytics × Building</span>
-  </div>
-</footer>
-
-<!-- ============ BOTTOM BALL TIMELINE ============ -->
+<!-- Bottom ball timeline -->
 <nav class="pitchbar" aria-label="Page progress">
   <svg id="pb" viewBox="0 0 1440 118" preserveAspectRatio="xMidYMax meet">
     <defs>
