@@ -112,7 +112,7 @@ let burst = 0, asm = 0, ballOn = true, mx = 0, my = 0;
   addEventListener('load', () => { loaded = true; });
   const step = () => {
     p = Math.min(100, p + (loaded ? 2.6 : (p < 88 ? 1.6 : 0)));
-    asm = p / 100; pct.textContent = Math.round(p);
+    asm = p / 100; pct.textContent = Math.round(p); load.style.setProperty("--lp", (p / 100).toFixed(3));
     if (p < 100) return setTimeout(step, reduceMotion ? 5 : 30);
     load.classList.add('done'); reveal();
     setTimeout(() => { enterBox.hidden = false; $('#enter-sound').focus({ preventScroll: true }); }, 700);

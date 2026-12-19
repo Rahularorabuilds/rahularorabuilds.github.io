@@ -568,3 +568,19 @@ body.locked .st-name { bottom: 3vh; }
   .wk-shot.tall { left: 50%; right: auto; top: 41%; translate: -50% 0; }
   .wk-shot.tall img { height: 30vh; border-radius: 16px; }
 }
+
+/* ===== Loader & enter screen in cream and gold ===== */
+.st-load { display: flex; flex-direction: column; align-items: center; gap: 10px; color: inherit; }
+.st-load small { font: 700 .7rem var(--grot); letter-spacing: .28em; text-transform: uppercase; color: #8d7236; }
+.st-load b { font: 400 clamp(44px, 6vw, 84px)/1 var(--anton); background: linear-gradient(180deg, #e3cf8f, #a8873f); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.st-bar { display: block; width: 180px; height: 3px; border-radius: 3px; background: rgba(160, 130, 70, .2); overflow: hidden; }
+.st-bar u { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, #c5b487, #8d7236); transform: scaleX(var(--lp, 0)); transform-origin: left; }
+.st-enter p { color: #8d7236; }
+.enter-big { background: linear-gradient(160deg, #f3e3ae, #c5b487 55%, #a8873f); color: #16130d; box-shadow: 0 0 0 1px rgba(141, 114, 54, .5), 0 18px 40px -16px rgba(120, 90, 30, .6), inset 0 1px 0 rgba(255, 255, 255, .6); }
+.enter-big small { color: #5c4512; }
+.enter-big:hover { background: linear-gradient(160deg, #16130d, #2a2210); color: #f3e3ae; transform: scale(1.04); }
+.enter-big:hover small { color: #c5b487; }
+.enter-big { animation: enterGlow 2.4s ease-in-out infinite; }
+@keyframes enterGlow { 50% { box-shadow: 0 0 0 1px rgba(141, 114, 54, .5), 0 18px 50px -10px rgba(197, 180, 135, .9), inset 0 1px 0 rgba(255, 255, 255, .6); } }
+.enter-quiet { color: #8d7236; }
+@media (prefers-reduced-motion: reduce) { .enter-big { animation: none; } }
