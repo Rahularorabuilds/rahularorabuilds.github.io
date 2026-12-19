@@ -106,6 +106,18 @@ const FACTS = [
   { cat: 'Dashboards', text: 'Florence Nightingale\'s 1858 diagrams showed more soldiers died of preventable disease than wounds, and helped change army health policy.' },
   { cat: 'Dashboards', text: 'Charles Minard\'s 1869 chart of Napoleon\'s march on Moscow shows six variables in one picture. It is often called the best statistical graphic ever drawn.' },
   { cat: 'Dashboards', text: 'DAX, the formula language behind Power BI, first shipped in 2010 with Power Pivot for Excel.' },
+  { cat: "Consulting framework", q: "What does MECE mean?", text: "Mutually Exclusive, Collectively Exhaustive: split a problem into buckets that don't overlap and together cover everything." },
+  { cat: "Consulting framework", q: "What is an issue tree?", text: "A big question broken into smaller sub-questions, MECE at every level, so each branch can be tested with data." },
+  { cat: "Consulting framework", q: "Profits are falling. Where do you start?", text: "The profit tree: Profit = Revenue − Costs. Revenue = Price × Volume; costs split into fixed and variable. Find which branch moved." },
+  { cat: "Consulting framework", q: "What are Porter's Five Forces?", text: "Rivalry, threat of new entrants, threat of substitutes, buyer power and supplier power: together they show how attractive an industry is." },
+  { cat: "Consulting framework", q: "What are the 3Cs?", text: "Company, Customers and Competitors, Kenichi Ohmae's lens for strategy: win where customer needs, your strengths and rivals' gaps meet." },
+  { cat: "Consulting framework", q: "What is the 80/20 rule?", text: "The Pareto principle: roughly 80% of effects come from 20% of causes. In my K case, a few accounts drove most of the proxy cost." },
+  { cat: "Consulting framework", q: "What is hypothesis-driven problem solving?", text: "Start with a best-guess answer early, then use data to prove it or kill it, instead of boiling the ocean." },
+  { cat: "Consulting framework", q: "Top-down or bottom-up market sizing?", text: "Top-down starts from the total market and narrows it; bottom-up multiplies units by price from the ground up. Good answers do both and compare." },
+  { cat: "Consulting framework", q: "What is the BCG growth-share matrix?", text: "Products plotted by market growth and relative share: Stars, Cash Cows, Question Marks and Dogs, to decide where to invest." },
+  { cat: "Consulting framework", q: "How should a recommendation be structured?", text: "The Pyramid Principle: lead with the answer, then the supporting arguments, then the data. SCR (Situation, Complication, Resolution) sets it up." },
+  { cat: "Consulting framework", q: "What does an LTV to CAC ratio tell you?", text: "Lifetime value of a customer divided by the cost to acquire them. Around 3:1 is a commonly cited healthy benchmark." },
+  { cat: "Consulting framework", q: "What is the Ansoff matrix?", text: "Four growth paths: market penetration, market development, product development and diversification, from least to most risky." },
 ];
 
 const pk = {
@@ -222,8 +234,10 @@ if (pk.zones) {
         net.classList.remove('ripple'); void net.offsetWidth; net.classList.add('ripple');
         showBanner('GOAL!', true);
         const f = nextFact();
-        pk.factTitle.textContent = `${f.cat} fact`;
-        pk.factText.textContent = f.text;
+        pk.factTitle.textContent = f.q ? f.q : `${f.cat} fact`;
+        pk.factText.textContent = f.q ? `Answer: ${f.text}` : f.text;
+        const catEl = document.getElementById("pk-fact-cat"); if (catEl) catEl.textContent = f.q ? "Consulting framework Q&A" : "Fact unlocked";
+        const badge = pk.fact.querySelector(".pkf-badge"); if (badge) badge.textContent = f.q ? "Q" : "✓";
         pk.fact.classList.remove('unlocked'); void pk.fact.offsetWidth; pk.fact.classList.add('unlocked');
       } else {
         showBanner(outcome === 'post' ? 'Off the post!' : 'Saved!', false);
@@ -468,4 +482,35 @@ if (stadium) {
   const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
   addEventListener('scroll', onScroll, { passive: true }); addEventListener('resize', onScroll);
   update();
+})();
+
+// =========================================================
+// Day / night match toggle + crowd band above the footer
+// =========================================================
+(() => {
+  const btn = document.getElementById('theme-btn');
+  const apply = (dark) => {
+    if (dark) document.documentElement.dataset.theme = 'dark'; else delete document.documentElement.dataset.theme;
+    if (btn) { btn.setAttribute('aria-pressed', dark); btn.setAttribute('aria-label', dark ? 'Switch to day match (light theme)' : 'Switch to night match (dark theme)'); }
+    try { localStorage.setItem('ra-theme', dark ? 'dark' : 'light'); } catch (e) {}
+  };
+  if (btn) {
+    btn.setAttribute('aria-pressed', document.documentElement.dataset.theme === 'dark');
+    btn.addEventListener('click', () => apply(document.documentElement.dataset.theme !== 'dark'));
+  }
+
+  const svg = document.getElementById('stands'); if (!svg) return;
+  const NS = 'http://www.w3.org/2000/svg';
+  const kits = ['#1f7a4d', '#ffd76a', '#e2549a', '#3461e8', '#ffffff'];
+  [{ y: 70, s: .7, cls: 'b', c: 'var(--stand-2, #c9c3b4)' }, { y: 128, s: 1, cls: 'a', c: 'var(--stand-1, #aaa391)' }].forEach((r) => {
+    const g = document.createElementNS(NS, 'g'); g.setAttribute('class', 'row ' + r.cls);
+    let html = `<rect x="0" y="${r.y + 18 * r.s}" width="1440" height="200" fill="${r.c}"/>`;
+    for (let x = -20; x < 1460; x += 44 * r.s + Math.random() * 10) {
+      const h = r.y - Math.random() * 12 * r.s, hd = 15 * r.s, roll = Math.random();
+      html += `<circle cx="${x}" cy="${h}" r="${hd}" fill="${r.c}"/><rect x="${x - 22 * r.s}" y="${h + hd * .7}" width="${44 * r.s}" height="${60 * r.s}" rx="${14 * r.s}" fill="${r.c}"/>`;
+      if (roll < .14) html += `<g class="scarf" style="animation-delay:${(-Math.random() * 1.3).toFixed(2)}s"><rect x="${x - 4 * r.s}" y="${h - 44 * r.s}" width="${8 * r.s}" height="${30 * r.s}" fill="${r.c}"/><rect x="${x - 24 * r.s}" y="${h - 54 * r.s}" width="${48 * r.s}" height="${11 * r.s}" rx="3" fill="${kits[Math.floor(Math.random() * kits.length)]}"/></g>`;
+      else if (roll < .22) html += `<circle class="flash" style="animation-delay:${(Math.random() * 3).toFixed(2)}s" cx="${x + 9 * r.s}" cy="${h - 20 * r.s}" r="${4.5 * r.s}" fill="#fff"/>`;
+    }
+    g.innerHTML = html; svg.append(g);
+  });
 })();
