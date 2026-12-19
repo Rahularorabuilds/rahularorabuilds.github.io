@@ -831,3 +831,15 @@ body { padding-bottom: 96px; }
   .panel.ticket { grid-template-columns: 1fr 88px; }
   .panel.ticket::before, .panel.ticket::after { right: 78px; }
 }
+
+/* Case study + scouting report: equal-height pair */
+.board { align-items: stretch; grid-template-columns: 1fr 1fr; }
+.board > .panel { display: flex; flex-direction: column; }
+.board .scout .srow { margin-top: 0; flex: 1; min-height: 40px; }
+.board .scout .sc-top { margin-bottom: 10px; }
+.board .scout .strengths { margin-top: 16px; }
+.board .slide .wf { margin-top: auto; padding-top: 0; }
+.board .slide .steps { margin-bottom: 40px; }
+@media (max-width: 980px) { .board .scout .srow { flex: none; margin-top: 14px; } }
+.stamp-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+.stamp-row .stamp, .stamp-row .fun-tag.inline { margin: 0; }
