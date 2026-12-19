@@ -8,10 +8,34 @@
   <meta name="theme-color" content="#06080f">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Barlow+Condensed:wght@600;700;800&family=Instrument+Serif:ital@0;1&family=Cinzel:wght@700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Barlow+Condensed:wght@600;700;800&family=Permanent+Marker&family=Courier+Prime:wght@400;700&family=Instrument+Serif:ital@0;1&family=Cinzel:wght@700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body id="top">
+
+<!-- ============ KICK-OFF: LOADER + STADIUM ENTRANCE ============ -->
+<div class="kickoff" id="kickoff" role="dialog" aria-modal="true" aria-label="Welcome">
+  <div class="ko-load" id="ko-load">
+    <div class="ko-top"><span>RA</span><span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span></div>
+    <div class="ko-marquee" aria-hidden="true"><div>STRATEGY <span>•</span> FINANCE <span>•</span> ANALYTICS <span>•</span> BUILDER <span>•</span> STRATEGY <span>•</span> FINANCE <span>•</span> ANALYTICS <span>•</span> BUILDER <span>•</span>&nbsp;</div></div>
+    <div class="ko-pill" id="ko-pill" style="--p: 0%"><div class="ko-track"></div><b>KICK-OFF IN</b><em id="ko-pct">0%</em><img class="ko-ball" src="assets/ball-cursor.svg" alt=""></div>
+  </div>
+  <div class="ko-stadium" id="ko-stadium" hidden>
+    <div class="ko-pylon l"></div><div class="ko-pylon r"></div>
+    <div class="ko-light a"></div><div class="ko-light b"></div><div class="ko-light c"></div><div class="ko-light d"></div>
+    <div class="ko-card">
+      <div class="ko-eb">MATCHDAY · RAHUL ARORA</div>
+      <h2 class="ko-h">Ready for <em>kick-off?</em></h2>
+      <p>Strategy · Finance · Analytics · Builder</p>
+      <div class="ko-btns">
+        <button class="ko-b ko-b1" id="ko-enter-sound">Enter the stadium 🔊</button>
+        <button class="ko-b ko-b2" id="ko-enter-quiet">Enter quietly</button>
+      </div>
+    </div>
+    <div class="ko-chant" aria-hidden="true">♪ OLÉ · OLÉ · OLÉ ♪</div>
+    <div class="ko-crowd" aria-hidden="true"><svg id="ko-crowd" viewBox="0 0 1440 420" preserveAspectRatio="xMidYMax slice"></svg></div>
+  </div>
+</div>
 
 <!-- ============ TICKER ============ -->
 <div class="ticker" aria-label="Key numbers">
@@ -57,6 +81,7 @@
         <a class="link" href="#beyond">Interests</a>
         <a class="link" href="#travel">Travel</a>
       </div>
+      <button class="sound-btn" id="sound-btn" aria-pressed="false" aria-label="Stadium sound"><span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="sound-txt">Sound off</span></button>
       <a class="btn btn-ghost nav-cv" href="assets/Rahul-Arora-CV.pdf" target="_blank" rel="noopener">CV</a>
       <a class="btn btn-white" href="#contact">Let's talk</a>
     </nav>
@@ -181,7 +206,7 @@
     </div>
   </div>
 
-  <div class="container bento">
+  <div class="container"><div class="scoreboard reveal"><div class="sb-top"><span>RAHUL ARORA FC</span><span>● FULL TIME</span></div><div class="bento">
     <div class="tile reveal"><div class="k">Enterprise P&amp;L</div><div class="v" data-count="150" data-prefix="$" data-suffix="M+">$150M+</div>
       <svg viewBox="0 0 110 40" aria-hidden="true"><path d="M0 34 L20 28 L40 30 L60 18 L80 20 L110 6" stroke="#7aa7ff"/></svg></div>
     <div class="tile reveal"><div class="k">Business planning</div><div class="v" data-count="30" data-prefix="$" data-suffix="M">$30M</div>
@@ -190,7 +215,7 @@
       <svg viewBox="0 0 110 40" aria-hidden="true"><path d="M0 32 L36 32 L36 22 L72 22 L72 10 L110 10" stroke="#c9952c"/></svg></div>
     <div class="tile reveal"><div class="k">Years experience</div><div class="v" data-count="3" data-suffix="+">3+</div>
       <svg viewBox="0 0 110 40" aria-hidden="true"><path d="M0 34 L30 26 L60 18 L110 8" stroke="#12a36b"/></svg></div>
-  </div>
+  </div></div></div>
 </section>
 
 <!-- ============ ABOUT ============ -->
@@ -223,16 +248,17 @@
       <h2>Where I've <em>created impact.</em></h2>
       <p>Three years of solving business problems inside a high-growth SaaS company.</p>
     </div>
-    <div class="panel company reveal">
+    <div class="panel company sheet reveal">
       <div class="company-head">
         <h3>RateGain Travel Technologies</h3>
         <span class="eyebrow muted">Feb 2023 to Mar 2026</span>
       </div>
       <ul class="timeline">
-        <li><strong>Specialist, FP&amp;A</strong><span>Nov 2025 to Mar 2026</span></li>
-        <li><strong>Senior Analyst, FP&amp;A</strong><span>Apr 2024 to Oct 2025</span></li>
-        <li><strong>Analyst, FP&amp;A</strong><span>Feb 2023 to Mar 2024</span></li>
+        <li><i class="sq-no">10</i><strong>Specialist, FP&amp;A</strong><span>Nov 2025 to Mar 2026</span></li>
+        <li><i class="sq-no">8</i><strong>Senior Analyst, FP&amp;A</strong><span>Apr 2024 to Oct 2025</span></li>
+        <li><i class="sq-no">6</i><strong>Analyst, FP&amp;A</strong><span>Feb 2023 to Mar 2024</span></li>
       </ul>
+      <div class="sheet-sig">3× Pinnacle Performer ★</div>
     </div>
     <div class="impact-grid">
       <div class="panel impact reveal">
@@ -310,15 +336,25 @@
         <div class="pitch-note" id="pitch-note" aria-live="polite">Tap a card to see where I used it.</div>
       </div>
 
-      <aside class="panel reveal">
-        <div class="ph">Full toolkit</div>
-        <div class="bench-group"><small>Business</small><div class="bench">
+      <aside class="panel reveal tools-trade">
+        <div class="ph">Tools of the trade</div>
+        <div class="tt-group"><small>Starting XI</small><ul class="tt-list">
+          <li><span class="tt-ic" style="--ic:#1f7a45">X<i>99</i></span>Excel</li>
+          <li><span class="tt-ic" style="--ic:#e8b10f;--it:#1a1a1a">BI<i>90</i></span>Power BI</li>
+        </ul></div>
+        <div class="tt-group"><small>On the bench</small><ul class="tt-list">
+          <li><span class="tt-ic" style="--ic:#2f5fbf">DAX</span>DAX</li>
+          <li><span class="tt-ic" style="--ic:#3f7f3a">PQ</span>Power Query</li>
+          <li><span class="tt-ic" style="--ic:#4a3aa8">SQL</span>SQL</li>
+          <li><span class="tt-ic" style="--ic:#1b8fd6">SF</span>Salesforce</li>
+          <li><span class="tt-ic" style="--ic:#5b5b5b">365</span>Dynamics 365</li>
+        </ul></div>
+        <div class="tt-group"><small>Coaching staff</small><ul class="tt-list wide">
+          <li><span class="tt-ic" style="--ic:#d97757">C</span><span><b>Claude</b>Built this site and xG Labs with Claude Code.</span></li>
+          <li><span class="tt-ic" style="--ic:#e5487a">L</span><span><b>Lovable</b>Prototyped Scoreyard and my draft games.</span></li>
+        </ul></div>
+        <div class="tt-group"><small>Business skills</small><div class="bench">
           <span>Strategic Finance</span><span>Business Analysis</span><span>Budgeting &amp; Forecasting</span><span>Scenario Analysis</span><span>Financial Modelling</span><span>Stakeholder Management</span></div></div>
-        <div class="bench-group"><small>Data</small><div class="bench">
-          <span>Excel</span><span>Power BI</span><span>DAX</span><span>Power Query</span><span>SQL</span><span>Data Visualization</span></div></div>
-        <div class="bench-group"><small>Building</small><div class="bench">
-          <span>Lovable</span><span>AI Tools</span><span>Rapid Prototyping</span><span>Dashboard Design</span><span>Product Experimentation</span></div></div>
-        <p class="footnote">Yes, Excel is still undefeated.</p>
       </aside>
     </div>
   </div>
@@ -510,19 +546,22 @@
       <h2>Education.</h2>
     </div>
     <div class="edu-grid">
-      <div class="panel reveal">
+      <div class="panel ticket reveal"><div class="tk-main">
         <div class="edu-head"><h3>Masters' Union</h3><span class="eyebrow muted">2026 to Present • Gurgaon</span></div>
         <p>PGP in Technology &amp; Business Management</p>
         <div class="chips"><span class="chip-s gold">Manoj Kohli Merit Based Scholarship</span><span class="chip-s">25% Scholarship</span><span class="chip-s">Top 6% of 470 applicants</span></div>
+      </div><div class="tk-stub">SEAT<b>25%</b>SCHOLAR</div>
       </div>
-      <div class="panel reveal">
+      <div class="panel ticket reveal"><div class="tk-main">
         <h3>Delhi University</h3>
         <p>Deen Dayal Upadhyaya College<br>B.Com (Hons)</p>
         <p class="score">CGPA: 8.122</p>
+      </div><div class="tk-stub">CGPA<b>8.12</b>B.COM</div>
       </div>
-      <div class="panel wide reveal">
+      <div class="panel wide ticket reveal"><div class="tk-main">
         <h3>Modern School</h3>
         <p>Class XII Commerce: 92.8% · Vice President, Parvaaz Theatre Club</p>
+      </div><div class="tk-stub">XII<b>92.8%</b>COMMERCE</div>
       </div>
     </div>
   </div>
@@ -645,6 +684,23 @@
     <span class="eyebrow muted">Strategy × Analytics × Building</span>
   </div>
 </footer>
+
+<!-- ============ BOTTOM BALL TIMELINE ============ -->
+<nav class="pitchbar" aria-label="Page progress">
+  <svg id="pb" viewBox="0 0 1440 118" preserveAspectRatio="xMidYMax meet">
+    <defs>
+      <pattern id="pb-mow" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="20" height="40" fill="#1f7a4d"/><rect x="20" width="20" height="40" fill="#17633e"/></pattern>
+      <pattern id="pb-net" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M0 0L6 6M6 0L0 6" stroke="#9aa6bd" stroke-width=".8"/></pattern>
+      <clipPath id="pb-played"><rect id="pb-played-rect" x="0" y="0" width="0" height="118"/></clipPath>
+    </defs>
+    <path id="pb-track" fill="none" stroke="#e4dfd3" stroke-width="16" stroke-linecap="round"/>
+    <g clip-path="url(#pb-played)"><path id="pb-turf" fill="none" stroke="url(#pb-mow)" stroke-width="16" stroke-linecap="round"/><path id="pb-chalk" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="10 9" opacity=".9"/></g>
+    <g id="pb-marks"></g>
+    <rect class="pb-netbox" id="pb-netbox" fill="url(#pb-net)"/><path id="pb-frame" fill="none" stroke="#0f1b2d" stroke-width="3.5" stroke-linejoin="round"/>
+    <text class="pb-goal" id="pb-goal" text-anchor="end">GOAL!</text>
+    <image id="pb-ball" href="assets/ball-cursor.svg" width="34" height="34"/>
+  </svg>
+</nav>
 
 <script src="script.js"></script>
 </body>

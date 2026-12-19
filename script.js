@@ -311,3 +311,161 @@ if (stadium) {
     }, 3500);
   }
 }
+
+// =========================================================
+// Kick-off: loader → stadium entrance → site, plus stadium sound
+// =========================================================
+(() => {
+  const ko = document.getElementById('kickoff');
+  const soundBtn = document.getElementById('sound-btn');
+
+  // ----- Stadium sound: a crowd murmur made in the browser (no file to download) -----
+  let ctx = null, master = null, playing = false;
+  const startCrowd = () => {
+    if (ctx) { ctx.resume(); return; }
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    ctx = new AC();
+    master = ctx.createGain(); master.gain.value = 0; master.connect(ctx.destination);
+    const len = ctx.sampleRate * 4, buf = ctx.createBuffer(2, len, ctx.sampleRate);
+    for (let ch = 0; ch < 2; ch++) {           // pinkish noise = distant crowd
+      const d = buf.getChannelData(ch); let b0 = 0, b1 = 0, b2 = 0;
+      for (let i = 0; i < len; i++) { const w = Math.random() * 2 - 1; b0 = .99765 * b0 + w * .099; b1 = .963 * b1 + w * .2965; b2 = .57 * b2 + w * 1.0527; d[i] = (b0 + b1 + b2 + w * .1848) * .12; }
+    }
+    const src = ctx.createBufferSource(); src.buffer = buf; src.loop = true;
+    const band = ctx.createBiquadFilter(); band.type = 'bandpass'; band.frequency.value = 700; band.Q.value = .6;
+    const swell = ctx.createGain(); swell.gain.value = .7;
+    const lfo = ctx.createOscillator(); lfo.frequency.value = .13; const lfoAmt = ctx.createGain(); lfoAmt.gain.value = .25;
+    lfo.connect(lfoAmt).connect(swell.gain);
+    src.connect(band).connect(swell).connect(master);
+    src.start(); lfo.start();
+  };
+  const cheer = () => {                            // a short roar, e.g. on entry or a goal
+    if (!ctx || !playing) return;
+    const t = ctx.currentTime; master.gain.cancelScheduledValues(t);
+    master.gain.setValueAtTime(master.gain.value, t);
+    master.gain.linearRampToValueAtTime(.32, t + .5); master.gain.linearRampToValueAtTime(.11, t + 3.2);
+  };
+  const setSound = (on) => {
+    playing = on;
+    if (on) { startCrowd(); if (ctx) { const t = ctx.currentTime; master.gain.cancelScheduledValues(t); master.gain.setValueAtTime(master.gain.value, t); master.gain.linearRampToValueAtTime(.11, t + 1.2); } }
+    else if (ctx) { const t = ctx.currentTime; master.gain.cancelScheduledValues(t); master.gain.setValueAtTime(master.gain.value, t); master.gain.linearRampToValueAtTime(0, t + .5); }
+    if (soundBtn) { soundBtn.classList.toggle('on', on); soundBtn.setAttribute('aria-pressed', on); soundBtn.querySelector('.sound-txt').textContent = on ? 'Sound on' : 'Sound off'; }
+    try { sessionStorage.setItem('ra-sound', on ? '1' : '0'); } catch (e) {}
+  };
+  if (soundBtn) soundBtn.addEventListener('click', () => { setSound(!playing); if (playing) cheer(); });
+  window.raCheer = cheer;                          // the bottom timeline calls this on a goal
+
+  if (!ko) return;
+  const params = new URLSearchParams(location.search);
+  let seen = false; try { seen = sessionStorage.getItem('ra-entered') === '1'; } catch (e) {}
+  if (seen || params.has('skipintro')) { ko.remove(); return; }
+
+  document.body.classList.add('ko-lock');
+  const pill = document.getElementById('ko-pill'), pct = document.getElementById('ko-pct');
+  const load = document.getElementById('ko-load'), stadium = document.getElementById('ko-stadium');
+
+  // Build the crowd once
+  const svg = document.getElementById('ko-crowd'), NS = 'http://www.w3.org/2000/svg';
+  const rows = [{ y: 150, s: .62, c: '#1a2246', cls: 'c' }, { y: 250, s: .8, c: '#131a38', cls: 'b' }, { y: 360, s: 1, c: '#0a0f24', cls: 'a' }];
+  const kits = ['#1f7a4d', '#ffd76a', '#e2549a', '#3461e8', '#ffffff'];
+  rows.forEach((r) => {
+    const g = document.createElementNS(NS, 'g'); g.setAttribute('class', 'row ' + r.cls);
+    let html = `<rect x="0" y="${r.y + 18 * r.s}" width="1440" height="420" fill="${r.c}"/>`;
+    for (let x = -20; x < 1460; x += 44 * r.s + Math.random() * 10) {
+      const h = r.y - Math.random() * 14 * r.s, hd = 15 * r.s, roll = Math.random();
+      html += `<circle cx="${x}" cy="${h}" r="${hd}" fill="${r.c}"/><rect x="${x - 22 * r.s}" y="${h + hd * .7}" width="${44 * r.s}" height="${60 * r.s}" rx="${14 * r.s}" fill="${r.c}"/>`;
+      if (roll < .16) html += `<g class="scarf" style="animation-delay:${(-Math.random() * 1.2).toFixed(2)}s"><rect x="${x - 4 * r.s}" y="${h - 48 * r.s}" width="${8 * r.s}" height="${34 * r.s}" fill="${r.c}"/><rect x="${x - 26 * r.s}" y="${h - 58 * r.s}" width="${52 * r.s}" height="${12 * r.s}" rx="3" fill="${kits[Math.floor(Math.random() * kits.length)]}" opacity=".9"/></g>`;
+      else if (roll < .26) html += `<circle class="flash" style="animation-delay:${(Math.random() * 2.6).toFixed(2)}s" cx="${x + 10 * r.s}" cy="${h - 22 * r.s}" r="${5 * r.s}" fill="#fff"/>`;
+    }
+    g.innerHTML = html; svg.append(g);
+  });
+
+  // Loader progress: runs to 90% on a timer, finishes when the page has loaded
+  let p = 0, loaded = document.readyState === 'complete';
+  window.addEventListener('load', () => { loaded = true; });
+  const tick = () => {
+    p = Math.min(p + (loaded ? 4 : (p < 90 ? 2.2 : 0)), 100);
+    pill.style.setProperty('--p', p + '%'); pct.textContent = Math.round(p) + '%';
+    if (p < 100) return setTimeout(tick, reduceMotion ? 5 : 28);
+    setTimeout(() => { load.classList.add('out'); stadium.hidden = false; document.getElementById('ko-enter-sound').focus({ preventScroll: true }); }, 250);
+  };
+  tick();
+
+  const enter = (withSound) => {
+    try { sessionStorage.setItem('ra-entered', '1'); } catch (e) {}
+    if (withSound) { setSound(true); cheer(); }
+    ko.classList.add('gone'); document.body.classList.remove('ko-lock');
+    setTimeout(() => ko.remove(), 700);
+  };
+  document.getElementById('ko-enter-sound').addEventListener('click', () => enter(true));
+  document.getElementById('ko-enter-quiet').addEventListener('click', () => enter(false));
+  document.addEventListener('keydown', function esc(e) { if (e.key === 'Escape' && document.body.contains(ko)) { enter(false); document.removeEventListener('keydown', esc); } });
+})();
+
+// =========================================================
+// Bottom ball timeline: the ball rolls toward goal as you scroll
+// =========================================================
+(() => {
+  const svg = document.getElementById('pb'); if (!svg) return;
+  const NS = 'http://www.w3.org/2000/svg';
+  const track = document.getElementById('pb-track'), turf = document.getElementById('pb-turf'), chalk = document.getElementById('pb-chalk');
+  const ball = document.getElementById('pb-ball'), played = document.getElementById('pb-played-rect');
+  const net = document.getElementById('pb-netbox'), goalTxt = document.getElementById('pb-goal');
+  const STOPS = [['top', 'Kick-off'], ['experience', 'Experience'], ['squad', 'Skills'], ['work', 'Work'], ['case-study', 'Case study'], ['contact', 'Goal']]
+    .filter(([id]) => document.getElementById(id));
+  const W = innerWidth < 700 ? 640 : 1440;           // a shorter pitch on phones keeps the ball a usable size
+  svg.setAttribute("viewBox", `0 0 ${W} 118`);
+  const x0 = W < 1000 ? 36 : 60, x1 = W - (W < 1000 ? 96 : 120), Y = 66, pts = [];
+  for (let i = 0; i <= 60; i++) { const t = i / 60; pts.push([x0 + (x1 - x0) * t, Y + Math.sin(t * Math.PI * 3) * 16 * (1 - t * .6)]); }
+  const d = 'M' + pts.map((p) => p.map((v) => v.toFixed(1)).join(' ')).join(' L');
+  [track, turf, chalk].forEach((p) => p.setAttribute('d', d));
+  const len = track.getTotalLength(), end = track.getPointAtLength(len);
+  document.getElementById('pb-frame').setAttribute('d', `M${end.x + 6} ${end.y + 22} V${end.y - 22} H${end.x + 40} V${end.y + 22}`);
+  net.setAttribute('x', end.x + 6); net.setAttribute('y', end.y - 22); net.setAttribute('width', 34); net.setAttribute('height', 44);
+  goalTxt.setAttribute('x', end.x - 14); goalTxt.setAttribute('y', end.y - 26);
+
+  const stopT = STOPS.map((_, i) => i / (STOPS.length - 1));
+  const marks = document.getElementById('pb-marks');
+  const markEls = STOPS.map(([id, name], i) => {
+    const pt = track.getPointAtLength(len * stopT[i] * 0.985), up = i % 2 === 0;
+    const g = document.createElementNS(NS, 'g'); g.setAttribute('class', 'pb-hit'); g.setAttribute('role', 'link'); g.setAttribute('tabindex', '0'); g.setAttribute('aria-label', `Go to ${name}`);
+    g.innerHTML = `<circle class="pb-dot" cx="${pt.x}" cy="${pt.y}" r="11"/><text class="pb-num" x="${pt.x}" y="${pt.y}">0${i + 1}</text><text class="pb-label" x="${pt.x}" y="${up ? pt.y - 22 : pt.y + 32}" text-anchor="middle">${name}</text>`;
+    const go = () => { const el = document.getElementById(id); window.scrollTo({ top: id === 'top' ? 0 : el.getBoundingClientRect().top + scrollY - 80, behavior: reduceMotion ? 'auto' : 'smooth' }); };
+    g.addEventListener('click', go); g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+    marks.append(g); return g;
+  });
+
+  // Progress follows the real section positions, so each marker lights up as its section arrives
+  const progress = () => {
+    const y = scrollY + innerHeight * 0.35, maxY = document.documentElement.scrollHeight - innerHeight;
+    const tops = STOPS.map(([id], i) => (i === 0 ? 0 : document.getElementById(id).getBoundingClientRect().top + scrollY));
+    if (scrollY >= maxY - 4) return 1;
+    for (let i = tops.length - 1; i >= 0; i--) {
+      if (y >= tops[i]) {
+        if (i === tops.length - 1) return 1;
+        const f = Math.min((y - tops[i]) / Math.max(tops[i + 1] - tops[i], 1), 1);
+        return stopT[i] + (stopT[i + 1] - stopT[i]) * f;
+      }
+    }
+    return 0;
+  };
+  let scored = false, ticking = false;
+  const update = () => {
+    ticking = false;
+    const p = progress(), at = len * p * 0.985, pt = track.getPointAtLength(at);
+    ball.setAttribute('x', pt.x - 17); ball.setAttribute('y', pt.y - 19);
+    ball.setAttribute('transform', `rotate(${(at / (Math.PI * 34)) * 360} ${pt.x} ${pt.y - 2})`);
+    played.setAttribute('width', pt.x);
+    markEls.forEach((g, i) => {
+      const done = p >= stopT[i] - 0.001, here = done && (i === markEls.length - 1 || p < stopT[i + 1]);
+      g.querySelector('.pb-dot').classList.toggle('done', done); g.querySelector('.pb-num').classList.toggle('done', done);
+      const lab = g.querySelector('.pb-label'); lab.classList.toggle('done', done); lab.classList.toggle('here', here);
+    });
+    const goal = p > 0.985;
+    if (goal && !scored) { scored = true; goalTxt.classList.add('on'); net.classList.remove('shake'); void net.getBBox(); net.classList.add('shake'); if (window.raCheer) window.raCheer(); }
+    if (!goal && scored) { scored = false; goalTxt.classList.remove('on'); }
+  };
+  const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
+  addEventListener('scroll', onScroll, { passive: true }); addEventListener('resize', onScroll);
+  update();
+})();
