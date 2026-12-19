@@ -501,5 +501,5 @@ if (pk.zones) {
   const def = note.textContent;
   const show = (btn) => { pos.forEach((p) => p.classList.toggle('on', p === btn)); note.innerHTML = ''; const b = document.createElement('b'); b.textContent = btn.querySelector('.nm').textContent + ': '; note.append(b, btn.dataset.note.replace(/^[^:]+:\s*/, '')); };
   pos.forEach((b) => ['mouseenter', 'focus', 'click'].forEach((ev) => b.addEventListener(ev, () => show(b))));
-  ts.querySelector('.pitch').addEventListener('mouseleave', () => { if (document.activeElement?.classList.contains('pos')) return; pos.forEach((p) => p.classList.remove('on')); note.textContent = def; });
+  ts.querySelector('.pitch-run').addEventListener('mouseleave', () => { if (document.activeElement?.classList.contains('pos')) return; pos.forEach((p) => p.classList.remove('on')); note.textContent = def; });
 })();
