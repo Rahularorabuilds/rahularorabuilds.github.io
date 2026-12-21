@@ -90,7 +90,7 @@ let burst = 0, asm = 0, ballOn = true, mx = 0, my = 0, gather = 0, gatherTo = 0;
       const R = Math.min(W * (W < 700 ? .34 : .24), (nameTop - 80) * .46), cx = W / 2, cy = Math.max(R + 70, (nameTop + 40) / 2 + 10);
       if (Math.abs(R - (cv._r || 0)) > .5 || Math.abs(cy - (cv._y || 0)) > .5) { cv._r = R; cv._y = cy; open.style.setProperty('--br', R.toFixed(1)); open.style.setProperty('--by', cy.toFixed(1)); open.style.setProperty('--bx', cx.toFixed(1)); }
       const photoA = clamp((gather - .82) / .18), ph = R * 2.75, pw = ph * 614 / 1100, ptop = cy - R * .9;
-      open.style.setProperty('--ga', (photoA * (1 - burst)).toFixed(3));
+      open.style.setProperty('--ga', (photoA * clamp(1 - burst * 2.4)).toFixed(3));
       const ry = rot + mx * .6, rx = .25 + my * .4, cyR = Math.cos(ry), syR = Math.sin(ry), cxR = Math.cos(rx), sxR = Math.sin(rx);
       const out = [];
       for (const f of flakes) {
@@ -101,7 +101,8 @@ let burst = 0, asm = 0, ballOn = true, mx = 0, my = 0, gather = 0, gatherTo = 0;
       }
       out.sort((p, q) => p[2] - q[2]);
       for (const [x, y, z, f] of out) {
-        const persp = 2.6 / (2.6 - z * .9);
+        const persp = 2.6 / Math.max(1.2, 2.6 - z * .9);
+        let sp = persp;
         let px = cx + x * R * persp, py = cy + y * R * persp;
         let al = clamp((.35 + (z + 1) * .4) * (1 - burst * .9)), g = 0;
         if (gather > .001 && f.tu != null) {
@@ -110,11 +111,12 @@ let burst = 0, asm = 0, ballOn = true, mx = 0, my = 0, gather = 0, gatherTo = 0;
           let tx = cx + (f.tu - .5) * pw, ty = ptop + f.tv * ph;
           const push = burst * (1 + f.d) * .9; tx += (tx - cx) * push + f.sx * burst * 60; ty += (ty - (ptop + ph * .4)) * push + f.sy * burst * 60;
           px += (tx - px) * g; py += (ty - py) * g;
-          al = al + (.95 - al) * g; al *= 1 - photoA * (1 - burst) * g; al *= 1 - burst * .5;
+          al = al + (.95 - al) * g; al *= 1 - photoA * (1 - burst) * g; al *= clamp(1 - burst * 1.15);
+          sp = 1 + (persp - 1) * (1 - g);
         }
         if (al <= .01) continue;
         ctx.globalAlpha = al; ctx.fillStyle = g > .5 && f.tc ? f.tc : f.c; ctx.save(); ctx.translate(px, py); ctx.rotate(f.r + rot * f.spin + burst * f.spin * 2);
-        const s = f.s * persp * (W < 700 ? .8 : 1) * (1 + g * .25); ctx.fillRect(-s / 2, -s / 3, s, s * .66); ctx.restore();
+        const s = Math.min(14, f.s * sp * (W < 700 ? .8 : 1) * (1 + g * .25)); ctx.fillRect(-s / 2, -s / 3, s, s * .66); ctx.restore();
       }
       ctx.globalAlpha = 1;
     }
