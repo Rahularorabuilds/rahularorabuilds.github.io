@@ -584,3 +584,8 @@ body.locked .st-name { bottom: 3vh; }
 @keyframes enterGlow { 50% { box-shadow: 0 0 0 1px rgba(141, 114, 54, .5), 0 18px 50px -10px rgba(197, 180, 135, .9), inset 0 1px 0 rgba(255, 255, 255, .6); } }
 .enter-quiet { color: #8d7236; }
 @media (prefers-reduced-motion: reduce) { .enter-big { animation: none; } }
+
+/* Every journey photo gets the grainy two-tone look of "The roots", in its chapter's colour */
+.jr-img.d-orange { filter: contrast(1.45) brightness(1.3) url(#duo-orange) brightness(calc(.85 + var(--turn, 0) * .6)); }
+.jr-img.d-blue { filter: contrast(1.45) brightness(1.3) url(#duo-blue) brightness(calc(.85 + var(--turn, 0) * .6)); }
+.jr-img.d-gold { filter: contrast(1.45) brightness(1.3) url(#duo-gold) brightness(calc(.85 + var(--turn, 0) * .6)); }
