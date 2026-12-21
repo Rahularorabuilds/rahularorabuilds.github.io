@@ -52,7 +52,7 @@ const cv = $('#st-ball');
 let burst = 0, asm = 0, ballOn = true, mx = 0, my = 0, gather = 0, gatherTo = 0;
 (() => {
   const ctx = cv.getContext('2d');
-  const N = innerWidth < 700 ? 520 : 950;
+  const N = innerWidth < 700 ? 760 : 1400;
   const golds = ['#c9b37a', '#b89a55', '#e3cf8f', '#a8884a', '#f0de9e', '#d6bd78'];
   const flakes = [];
   for (let i = 0; i < N; i++) {
@@ -61,6 +61,18 @@ let burst = 0, asm = 0, ballOn = true, mx = 0, my = 0, gather = 0, gatherTo = 0;
     flakes.push({ x: Math.cos(th) * rad, y, z: Math.sin(th) * rad, s: 3 + Math.random() * 5, r: Math.random() * Math.PI, c: golds[i % golds.length],
       j: .9 + Math.random() * .2, d: 1.5 + Math.random() * 3.5, spin: (Math.random() - .5) * 4, sx: Math.cos(a) * d, sy: Math.sin(a) * d, lag: Math.random() * .5 });
   }
+  // Sample the photo so each flake knows where it lands in Rahul's figure, and what shade of gold to be
+  const timg = new Image();
+  timg.onload = () => {
+    const w = 48, h = 86, c = document.createElement('canvas'); c.width = w; c.height = h;
+    const x = c.getContext('2d'); x.drawImage(timg, 0, 0, w, h);
+    const d = x.getImageData(0, 0, w, h).data, pts = [];
+    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const o = (j * w + i) * 4; if (d[o + 3] > 140) pts.push([(i + .5) / w, (j + .5) / h, (d[o] * .3 + d[o + 1] * .59 + d[o + 2] * .11) / 255]); }
+    for (let i = pts.length - 1; i > 0; i--) { const k = Math.floor(Math.random() * (i + 1)); [pts[i], pts[k]] = [pts[k], pts[i]]; }
+    if (!pts.length) return;
+    flakes.forEach((f, k) => { const q = pts[k % pts.length]; f.tu = q[0] + (Math.random() - .5) / w; f.tv = q[1] + (Math.random() - .5) / h; f.tc = q[2] < .28 ? '#4a3810' : q[2] < .5 ? '#7d6229' : q[2] < .75 ? '#b89a55' : '#e3cf8f'; });
+  };
+  timg.src = 'assets/rahul-hero.png';
   let W = 0, H = 0, dpr = 1;
   const size = () => { dpr = Math.min(2, devicePixelRatio || 1); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * dpr; cv.height = H * dpr; };
   size(); addEventListener('resize', size);
@@ -71,29 +83,38 @@ let burst = 0, asm = 0, ballOn = true, mx = 0, my = 0, gather = 0, gatherTo = 0;
     const dt = Math.min(50, now - last); last = now;
     if (ballOn) {
       if (!reduceMotion) rot += dt * .00025 * (1 + burst * 3 + (1 - asm) * 4);
-      gather += (gatherTo - gather) * (reduceMotion ? 1 : Math.min(1, dt * .0035));
+      gather = reduceMotion ? gatherTo : Math.min(gatherTo, gather + dt * .00045 * (gatherTo > gather ? 1 : 0));
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
       // Ball sits in the space above the name, never behind it
       const nameTop = H - (innerWidth <= 900 ? 82 : 104) - Math.min(W * .15, H * .19) * .9;
       const R = Math.min(W * (W < 700 ? .34 : .24), (nameTop - 80) * .46), cx = W / 2, cy = Math.max(R + 70, (nameTop + 40) / 2 + 10);
       if (Math.abs(R - (cv._r || 0)) > .5 || Math.abs(cy - (cv._y || 0)) > .5) { cv._r = R; cv._y = cy; open.style.setProperty('--br', R.toFixed(1)); open.style.setProperty('--by', cy.toFixed(1)); open.style.setProperty('--bx', cx.toFixed(1)); }
-      open.style.setProperty('--ga', (gather * (1 - burst)).toFixed(3));
+      const photoA = clamp((gather - .82) / .18), ph = R * 2.75, pw = ph * 614 / 1100, ptop = cy - R * .9;
+      open.style.setProperty('--ga', (photoA * (1 - burst)).toFixed(3));
       const ry = rot + mx * .6, rx = .25 + my * .4, cyR = Math.cos(ry), syR = Math.sin(ry), cxR = Math.cos(rx), sxR = Math.sin(rx);
       const out = [];
       for (const f of flakes) {
         let x = f.x * cyR - f.z * syR, z = f.x * syR + f.z * cyR, y = f.y * cxR - z * sxR; z = f.y * sxR + z * cxR;
         const k = f.j + burst * f.d, a = ease(clamp((asm - f.lag * (1 - asm)) / (1 - f.lag * .5)));
         let ox = (x * k) * a + f.sx * (1 - a), oy = (y * k) * a + f.sy * (1 - a), oz = z * k * a;
-        if (gather > .001) { const m = Math.hypot(ox, oy) || 1, ring = (1.06 + (f.j - 1) * .6) * (1 + burst * f.d); ox += (ox / m * ring - ox) * gather; oy += (oy / m * ring - oy) * gather; oz *= 1 - gather; }
         out.push([ox, oy, oz, f]);
       }
       out.sort((p, q) => p[2] - q[2]);
       for (const [x, y, z, f] of out) {
-        const persp = 2.6 / (2.6 - z * .9), px = cx + x * R * persp, py = cy + y * R * persp;
-        const al = clamp((.35 + (z + 1) * .4) * (1 - burst * .9));
+        const persp = 2.6 / (2.6 - z * .9);
+        let px = cx + x * R * persp, py = cy + y * R * persp;
+        let al = clamp((.35 + (z + 1) * .4) * (1 - burst * .9)), g = 0;
+        if (gather > .001 && f.tu != null) {
+          // Confetti flies in to draw Rahul's figure, then fades once the photo is in
+          g = ease(clamp((gather - f.lag * .35) / .65));
+          let tx = cx + (f.tu - .5) * pw, ty = ptop + f.tv * ph;
+          const push = burst * (1 + f.d) * .9; tx += (tx - cx) * push + f.sx * burst * 60; ty += (ty - (ptop + ph * .4)) * push + f.sy * burst * 60;
+          px += (tx - px) * g; py += (ty - py) * g;
+          al = al + (.95 - al) * g; al *= 1 - photoA * (1 - burst) * g; al *= 1 - burst * .5;
+        }
         if (al <= .01) continue;
-        ctx.globalAlpha = al; ctx.fillStyle = f.c; ctx.save(); ctx.translate(px, py); ctx.rotate(f.r + rot * f.spin + burst * f.spin * 2);
-        const s = f.s * persp * (W < 700 ? .8 : 1); ctx.fillRect(-s / 2, -s / 3, s, s * .66); ctx.restore();
+        ctx.globalAlpha = al; ctx.fillStyle = g > .5 && f.tc ? f.tc : f.c; ctx.save(); ctx.translate(px, py); ctx.rotate(f.r + rot * f.spin + burst * f.spin * 2);
+        const s = f.s * persp * (W < 700 ? .8 : 1) * (1 + g * .25); ctx.fillRect(-s / 2, -s / 3, s, s * .66); ctx.restore();
       }
       ctx.globalAlpha = 1;
     }
@@ -120,7 +141,7 @@ let burst = 0, asm = 0, ballOn = true, mx = 0, my = 0, gather = 0, gatherTo = 0;
     asm = p / 100; pct.textContent = Math.round(p); load.style.setProperty("--lp", (p / 100).toFixed(3));
     if (p < 100) return setTimeout(step, reduceMotion ? 5 : 30);
     load.classList.add('done'); gatherTo = 1;
-    setTimeout(() => { reveal(); enterBox.hidden = false; $('#enter-sound').focus({ preventScroll: true }); }, 1500);
+    setTimeout(() => { reveal(); enterBox.hidden = false; $('#enter-sound').focus({ preventScroll: true }); }, 2600);
   };
   step();
   $('#enter-sound').addEventListener('click', () => unlock(true));
