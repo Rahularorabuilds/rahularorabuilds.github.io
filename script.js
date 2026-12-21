@@ -49,7 +49,7 @@ const litWords = (el, amount) => { const ws = $$('.lw', el); const n = amount * 
 // =========================================================
 const open = $('#top');
 const cv = $('#st-ball');
-let burst = 0, asm = 0, ballOn = true, mx = 0, my = 0;
+let burst = 0, asm = 0, ballOn = true, mx = 0, my = 0, gather = 0, gatherTo = 0;
 (() => {
   const ctx = cv.getContext('2d');
   const N = innerWidth < 700 ? 520 : 950;
@@ -71,16 +71,21 @@ let burst = 0, asm = 0, ballOn = true, mx = 0, my = 0;
     const dt = Math.min(50, now - last); last = now;
     if (ballOn) {
       if (!reduceMotion) rot += dt * .00025 * (1 + burst * 3 + (1 - asm) * 4);
+      gather += (gatherTo - gather) * (reduceMotion ? 1 : Math.min(1, dt * .0035));
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
       // Ball sits in the space above the name, never behind it
       const nameTop = H - (innerWidth <= 900 ? 82 : 104) - Math.min(W * .15, H * .19) * .9;
       const R = Math.min(W * (W < 700 ? .34 : .24), (nameTop - 80) * .46), cx = W / 2, cy = Math.max(R + 70, (nameTop + 40) / 2 + 10);
+      if (Math.abs(R - (cv._r || 0)) > .5 || Math.abs(cy - (cv._y || 0)) > .5) { cv._r = R; cv._y = cy; open.style.setProperty('--br', R.toFixed(1)); open.style.setProperty('--by', cy.toFixed(1)); open.style.setProperty('--bx', cx.toFixed(1)); }
+      open.style.setProperty('--ga', (gather * (1 - burst)).toFixed(3));
       const ry = rot + mx * .6, rx = .25 + my * .4, cyR = Math.cos(ry), syR = Math.sin(ry), cxR = Math.cos(rx), sxR = Math.sin(rx);
       const out = [];
       for (const f of flakes) {
         let x = f.x * cyR - f.z * syR, z = f.x * syR + f.z * cyR, y = f.y * cxR - z * sxR; z = f.y * sxR + z * cxR;
         const k = f.j + burst * f.d, a = ease(clamp((asm - f.lag * (1 - asm)) / (1 - f.lag * .5)));
-        out.push([(x * k) * a + f.sx * (1 - a), (y * k) * a + f.sy * (1 - a), z * k * a, f]);
+        let ox = (x * k) * a + f.sx * (1 - a), oy = (y * k) * a + f.sy * (1 - a), oz = z * k * a;
+        if (gather > .001) { const m = Math.hypot(ox, oy) || 1, ring = (1.06 + (f.j - 1) * .6) * (1 + burst * f.d); ox += (ox / m * ring - ox) * gather; oy += (oy / m * ring - oy) * gather; oz *= 1 - gather; }
+        out.push([ox, oy, oz, f]);
       }
       out.sort((p, q) => p[2] - q[2]);
       for (const [x, y, z, f] of out) {
@@ -107,15 +112,15 @@ let burst = 0, asm = 0, ballOn = true, mx = 0, my = 0;
     enterBox.hidden = true; document.body.classList.remove("locked"); reveal(); requestAnimationFrame(() => window.raTick && window.raTick());
   };
   let seen = false; try { seen = sessionStorage.getItem('ra-entered') === '1'; } catch (e) {}
-  if (seen || new URLSearchParams(location.search).has('skipintro')) { asm = 1; load.classList.add('done'); unlock(false); return; }
+  if (seen || new URLSearchParams(location.search).has('skipintro')) { asm = 1; gather = gatherTo = 1; load.classList.add('done'); unlock(false); return; }
   let p = 0, loaded = document.readyState === 'complete';
   addEventListener('load', () => { loaded = true; });
   const step = () => {
-    p = Math.min(100, p + (loaded ? 2.6 : (p < 88 ? 1.6 : 0)));
+    p = Math.min(100, p + (loaded ? .8 : (p < 88 ? .6 : 0)));
     asm = p / 100; pct.textContent = Math.round(p); load.style.setProperty("--lp", (p / 100).toFixed(3));
     if (p < 100) return setTimeout(step, reduceMotion ? 5 : 30);
-    load.classList.add('done'); reveal();
-    setTimeout(() => { enterBox.hidden = false; $('#enter-sound').focus({ preventScroll: true }); }, 700);
+    load.classList.add('done'); gatherTo = 1;
+    setTimeout(() => { reveal(); enterBox.hidden = false; $('#enter-sound').focus({ preventScroll: true }); }, 1500);
   };
   step();
   $('#enter-sound').addEventListener('click', () => unlock(true));

@@ -592,3 +592,12 @@ body.locked .st-name { bottom: 3vh; }
 
 /* No vertical stripes behind the journey photos */
 .jr-stripe { display: none !important; }
+
+/* ===== Opener: confetti gathers into a ring and Rahul's photo appears inside it ===== */
+.st-photo { position: absolute; z-index: 2; left: calc(var(--bx, 0) * 1px); top: calc(var(--by, 0) * 1px); width: calc(var(--br, 0) * 1.9px); height: calc(var(--br, 0) * 1.9px); border-radius: 50%; object-fit: cover; object-position: 50% 0; pointer-events: none;
+  translate: -50% -50%; opacity: var(--ga, 0); transform: scale(calc(.82 + var(--ga, 0) * .18)); filter: contrast(1.55) brightness(1.02) url(#duo-cream); }
+.st-enter { top: calc(var(--by, 400) * 1px + var(--br, 200) * .5px); translate: -50% 0; }
+@media (max-width: 900px) { .st-enter { top: calc(var(--by, 300) * 1px + var(--br, 120) * .55px); } }
+/* Full-length photo: head inside the confetti ring, body running down behind the name */
+.st-photo { width: auto; height: calc(var(--br, 0) * 2.75px); top: calc(var(--by, 0) * 1px - var(--br, 0) * .9px); translate: -50% 0; border-radius: 0; object-fit: contain; transform-origin: 50% 20%; }
+.st-name { position: absolute; z-index: 3; }
