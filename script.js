@@ -4,8 +4,19 @@
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const seg = (p, a, b) => clamp((p - a) / (b - a));
-const progressOf = (el) => { const r = el.getBoundingClientRect(); return clamp(-r.top / Math.max(1, r.height - innerHeight)); };
-const inView = (el) => { const r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; };
+// Section positions are measured once (and again when the page size changes), not on every scroll frame
+const geoCache = new Map(); let geoDirty = true;
+const markGeo = () => { geoDirty = true; };
+addEventListener('resize', markGeo); addEventListener('load', markGeo);
+if ('ResizeObserver' in window) new ResizeObserver(markGeo).observe(document.documentElement);
+const rectOf = (el) => {
+  if (geoDirty) { geoCache.clear(); geoDirty = false; }
+  let g = geoCache.get(el);
+  if (!g) { const r = el.getBoundingClientRect(); g = { top: r.top + scrollY, h: r.height }; geoCache.set(el, g); }
+  const top = g.top - scrollY; return { top, bottom: top + g.h, height: g.h };
+};
+const progressOf = (el) => { const r = rectOf(el); return clamp(-r.top / Math.max(1, r.height - innerHeight)); };
+const inView = (el) => { const r = rectOf(el); return r.bottom > 0 && r.top < innerHeight; };
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
 // ---------- Stadium sound: a crowd murmur made in the browser ----------
@@ -52,7 +63,7 @@ const cv = $('#st-ball');
 let burst = 0, asm = 0, ballOn = true, mx = 0, my = 0, gather = 0, gatherTo = 0;
 (() => {
   const ctx = cv.getContext('2d');
-  const N = innerWidth < 700 ? 760 : 1400;
+  const N = innerWidth < 700 ? 520 : 950;
   const golds = ['#c9b37a', '#b89a55', '#e3cf8f', '#a8884a', '#f0de9e', '#d6bd78'];
   const flakes = [];
   for (let i = 0; i < N; i++) {
@@ -61,18 +72,6 @@ let burst = 0, asm = 0, ballOn = true, mx = 0, my = 0, gather = 0, gatherTo = 0;
     flakes.push({ x: Math.cos(th) * rad, y, z: Math.sin(th) * rad, s: 3 + Math.random() * 5, r: Math.random() * Math.PI, c: golds[i % golds.length],
       j: .9 + Math.random() * .2, d: 1.5 + Math.random() * 3.5, spin: (Math.random() - .5) * 4, sx: Math.cos(a) * d, sy: Math.sin(a) * d, lag: Math.random() * .5 });
   }
-  // Sample the photo so each flake knows where it lands in Rahul's figure, and what shade of gold to be
-  const timg = new Image();
-  timg.onload = () => {
-    const w = 48, h = 86, c = document.createElement('canvas'); c.width = w; c.height = h;
-    const x = c.getContext('2d'); x.drawImage(timg, 0, 0, w, h);
-    const d = x.getImageData(0, 0, w, h).data, pts = [];
-    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const o = (j * w + i) * 4; if (d[o + 3] > 140) pts.push([(i + .5) / w, (j + .5) / h, (d[o] * .3 + d[o + 1] * .59 + d[o + 2] * .11) / 255]); }
-    for (let i = pts.length - 1; i > 0; i--) { const k = Math.floor(Math.random() * (i + 1)); [pts[i], pts[k]] = [pts[k], pts[i]]; }
-    if (!pts.length) return;
-    flakes.forEach((f, k) => { const q = pts[k % pts.length]; f.tu = q[0] + (Math.random() - .5) / w; f.tv = q[1] + (Math.random() - .5) / h; f.tc = q[2] < .28 ? '#4a3810' : q[2] < .5 ? '#7d6229' : q[2] < .75 ? '#b89a55' : '#e3cf8f'; });
-  };
-  timg.src = 'assets/rahul-hero.png';
   let W = 0, H = 0, dpr = 1;
   const size = () => { dpr = Math.min(2, devicePixelRatio || 1); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * dpr; cv.height = H * dpr; };
   size(); addEventListener('resize', size);
@@ -139,11 +138,11 @@ let burst = 0, asm = 0, ballOn = true, mx = 0, my = 0, gather = 0, gatherTo = 0;
   let p = 0, loaded = document.readyState === 'complete';
   addEventListener('load', () => { loaded = true; });
   const step = () => {
-    p = Math.min(100, p + (loaded ? .8 : (p < 88 ? .6 : 0)));
+    p = Math.min(100, p + (loaded ? 1.6 : (p < 88 ? 1.2 : 0)));
     asm = p / 100; pct.textContent = Math.round(p); load.style.setProperty("--lp", (p / 100).toFixed(3));
     if (p < 100) return setTimeout(step, reduceMotion ? 5 : 30);
-    load.classList.add('done'); gatherTo = 1;
-    setTimeout(() => { reveal(); enterBox.hidden = false; $('#enter-sound').focus({ preventScroll: true }); }, 2600);
+    load.classList.add('done'); reveal();
+    setTimeout(() => { enterBox.hidden = false; $('#enter-sound').focus({ preventScroll: true }); }, 700);
   };
   step();
   $('#enter-sound').addEventListener('click', () => unlock(true));
@@ -181,7 +180,7 @@ const tick = () => {
     open.classList.toggle('dk', p > .47);
     litWords($('.st-manifesto'), seg(p, .58, .94));
     cities.forEach((c, i) => c.classList.toggle('on', i <= Math.floor(p * cities.length * .999)));
-    document.body.classList.toggle('on-opener', open.getBoundingClientRect().bottom > vh * .5 && p < .5); }
+    document.body.classList.toggle('on-opener', rectOf(open).bottom > vh * .5 && p < .5); }
   // Journey
   { const p = progressOf(jr), n = chs.length, f = clamp(p * n, 0, n - .0001), i = Math.floor(f), t = f - i, c = chs[i];
     chs.forEach((x, k) => x.classList.toggle('on', k === i)); jrBtns.forEach((x, k) => x.classList.toggle('on', k === i));
@@ -206,14 +205,14 @@ const tick = () => {
     csS.forEach((x, k) => { x.classList.toggle('on', k === i); if (k === i) x.style.setProperty('--fill', seg(t, 0, .6).toFixed(3)); });
     const g = seg(p, .55, .9); csBars.forEach((b, k) => b.style.setProperty('--g', seg(g, k * .25, .5 + k * .25).toFixed(3))); }
   // Method rows slide in from alternating sides
-  mdRows.forEach((r) => { const b = r.getBoundingClientRect(); const v = seg(vh - b.top, 0, vh * .55); r.style.setProperty('--in', v.toFixed(3)); r.classList.toggle('hit', b.top < vh * .5 && b.bottom > vh * .2); });
-  { const b = mdNote.getBoundingClientRect(); litWords(mdNote, seg(vh - b.top, vh * .1, vh * .6)); }
-  bdRows.forEach((r) => { const b = r.getBoundingClientRect(); r.classList.toggle('hit', b.top < vh * .55 && b.bottom > vh * .3); });
+  mdRows.forEach((r) => { const b = rectOf(r); const v = seg(vh - b.top, 0, vh * .55); r.style.setProperty('--in', v.toFixed(3)); r.classList.toggle('hit', b.top < vh * .5 && b.bottom > vh * .2); });
+  { const b = rectOf(mdNote); litWords(mdNote, seg(vh - b.top, vh * .1, vh * .6)); }
+  bdRows.forEach((r) => { const b = rectOf(r); r.classList.toggle('hit', b.top < vh * .55 && b.bottom > vh * .3); });
   if (drift) drift.style.setProperty('--p', progressOf(drift).toFixed(4));
   tv.style.setProperty('--p', progressOf(tv).toFixed(4));
-  { const b = ct.getBoundingClientRect(); litWords(ctLit, seg(vh - b.top, vh * .15, vh * .7)); ctBig.style.setProperty('--in', seg(vh - b.top, vh * .4, vh * .85).toFixed(3)); if (b.top < vh * .4) burstOnce(); }
+  { const b = rectOf(ct); litWords(ctLit, seg(vh - b.top, vh * .15, vh * .7)); ctBig.style.setProperty('--in', seg(vh - b.top, vh * .4, vh * .85).toFixed(3)); if (b.top < vh * .4) burstOnce(); }
   // Top-bar highlight
-  let cur = -1; navTargets.forEach((t, k) => { if (t && t.getBoundingClientRect().top < vh * .5) cur = k; });
+  let cur = -1; navTargets.forEach((t, k) => { if (t && rectOf(t).top < vh * .5) cur = k; });
   navLinks.forEach((a, k) => a.classList.toggle('on', k === cur));
 };
 let queued = false;
@@ -456,8 +455,8 @@ if (pk.zones) {
 
   // Progress follows the real section positions, so each marker lights up as its section arrives
   const progress = () => {
-    const y = scrollY + innerHeight * 0.35, maxY = document.documentElement.scrollHeight - innerHeight;
-    const tops = STOPS.map(([id], i) => (i === 0 ? 0 : document.getElementById(id).getBoundingClientRect().top + scrollY));
+    const y = scrollY + innerHeight * 0.35, maxY = rectOf(document.body).height - innerHeight;
+    const tops = STOPS.map(([id], i) => (i === 0 ? 0 : rectOf(document.getElementById(id)).top + scrollY));
     if (scrollY >= maxY - 4) return 1;
     for (let i = tops.length - 1; i >= 0; i--) {
       if (y >= tops[i]) {
