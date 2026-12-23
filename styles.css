@@ -614,3 +614,17 @@ body.locked .st-name { bottom: 3vh; }
 .jr-img.d-blue { filter: contrast(1.45) brightness(1.3) url(#duo-blue) brightness(1.4); opacity: calc(.35 + var(--turn, 0) * .65); }
 .jr-img.d-gold { filter: contrast(1.45) brightness(1.3) url(#duo-gold) brightness(1.4); opacity: calc(.35 + var(--turn, 0) * .65); }
 .wk-bg, .tsr-track, .tv-track, .wk-shot { will-change: transform; }
+
+/* ===== Smooth pass: script.js glides the page, so native smooth scrolling is off; heavy effects are pre-rendered or simplified ===== */
+@property --p { syntax: '<number>'; inherits: false; initial-value: 0; }
+html { scroll-behavior: auto; }
+/* Grain and duotone are baked into duo-*.webp; blurred backdrops into blur-*.jpg */
+.jr-ch .jr-img, .jr-ch.kid .jr-img { filter: none; }
+.wk-bg { filter: none; }
+.grain { inset: 0; animation: none; }
+/* Same look on black without re-blurring giant type every frame */
+.nb-it b { filter: none; will-change: transform; }
+.nb-chart .ln { filter: none; }
+.jr-num, .jr-cap, .wk-cap { will-change: transform, opacity; }
+.cs-bar i { transition: none; }
+@media (max-width: 900px) { .jr-cap { background: rgba(11, 11, 12, .82); -webkit-backdrop-filter: none; backdrop-filter: none; } }
