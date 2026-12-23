@@ -579,6 +579,17 @@ if (pk.zones) {
   ts.querySelector('.pitch-run').addEventListener('mouseleave', () => { if (document.activeElement?.classList.contains('pos')) return; pos.forEach((p) => p.classList.remove('on')); note.textContent = def; });
 })();
 
+// Everything on the pitch fits between the title and the note, so nothing needs its own scroller
+(() => {
+  const track = $('.tsr-track'), blocks = $$('.tsr .panel, .tsr-col'); if (!track) return;
+  const fit = () => {
+    const cs = getComputedStyle(track), room = track.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    blocks.forEach((p) => { p.style.zoom = 1; const h = p.offsetHeight; if (h > room) p.style.zoom = Math.max(.55, room / h).toFixed(3); });
+    markGeo();
+  };
+  fit(); addEventListener('resize', fit); if (document.fonts) document.fonts.ready.then(fit);
+})();
+
 // Get every picture ready before its scene arrives, so nothing hitches on first view
 addEventListener('load', () => setTimeout(async () => {
   for (const img of $$('.jr-img, .wk-shot img, .tv-track img')) { img.loading = 'eager'; try { await img.decode(); } catch (e) {} }

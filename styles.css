@@ -628,3 +628,25 @@ html { scroll-behavior: auto; }
 .jr-num, .jr-cap, .wk-cap { will-change: transform, opacity; }
 .cs-bar i { transition: none; }
 @media (max-width: 900px) { .jr-cap { background: rgba(11, 11, 12, .82); -webkit-backdrop-filter: none; backdrop-filter: none; } }
+
+/* Toolkit panels: fixed, no scroller inside. Tools sit in two columns; script.js shrinks a block that is too tall for a short screen */
+.tsr .panel { max-height: none; overflow: visible; }
+.tsr-track { padding-top: 205px; padding-bottom: calc(var(--bar-h) + 84px); }
+.tsr .panel.tools-trade { width: 640px; display: grid; grid-template-columns: 1fr 1fr; column-gap: 44px; align-content: start; }
+.tools-trade .ph { grid-column: 1 / -1; }
+.tools-trade .tt-group:nth-of-type(2) { grid-area: 2 / 1; } .tools-trade .tt-group:nth-of-type(3) { grid-area: 3 / 1; }
+.tools-trade .tt-group:nth-of-type(4) { grid-area: 2 / 2; } .tools-trade .tt-group:nth-of-type(5) { grid-area: 3 / 2; }
+/* Pitch line ends at the goal mouth instead of cutting through the tools */
+.tsr-track::before { right: calc(12vw + 120px); }
+@media (max-width: 900px) {
+  .tsr-track { padding-top: 178px; padding-bottom: calc(var(--bar-h) + 92px); }
+  .tsr .panel.tools-trade { width: 560px; column-gap: 32px; }
+  .tsr-track::before { left: 9vw; right: calc(14vw + 120px); }
+}
+
+/* Case study chart: dollars and percent together, inside the tall bars so nothing collides with the heading */
+.cs-bar b { font-size: clamp(1.5rem, 2.5vw, 2.7rem); line-height: 1; text-align: center; white-space: nowrap; }
+.cs-bar b em { display: block; margin-top: 8px; font: 700 clamp(.85rem, 1.15vw, 1.15rem)/1 var(--grot); opacity: .8; }
+.cs-bar.a b, .cs-bar.b b { bottom: auto; top: calc(100% - var(--h) + 18px); z-index: 1; }
+.cs-bar.b b { color: #16130d; }
+@media (max-width: 900px) { .cs-bar b { font-size: 1.35rem; } .cs-bar b em { margin-top: 5px; } .cs-bar.a b, .cs-bar.b b { top: calc(100% - var(--h) + 10px); } }
