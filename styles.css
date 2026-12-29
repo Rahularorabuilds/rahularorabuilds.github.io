@@ -636,3 +636,7 @@ html { scroll-behavior: auto; }
 .pb-label { fill: rgba(242, 238, 229, .75); }
 .jr-ch.kid .jr-img { filter: brightness(1.4); }
 .cs-bar.a i { background: #55514a; }
+
+/* Opener plays by itself on the first scroll, so it only needs one extra screen of height */
+.st-open { height: 200vh; }
+.st-manifesto .st-big { line-height: 1.04 !important; }

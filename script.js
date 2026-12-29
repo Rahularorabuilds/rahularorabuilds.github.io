@@ -187,19 +187,36 @@ const mdRows = $$('.md-row'), mdNote = $('.md-note'), bdRows = $$('.bd-row');
 const drift = $('.drift'), tv = $('#travel'), ct = $('#contact'), ctLit = $('.ct-in .lit'), ctBig = $('.ct-big');
 const navLinks = $$('.bar-nav a'), navTargets = navLinks.map((a) => $(a.getAttribute('href')));
 
-const manifesto = $('.st-manifesto'), tkTrack = $('.tsr-track'), tvTrack = $('.tv-track');
+const tkTrack = $('.tsr-track'), tvTrack = $('.tv-track');
+// Opener: the first small scroll plays the whole change to "Built to build" by itself; scrolling back to the top reverses it
+let intro = 0, introTo = 0, introRunning = false;
+const paintIntro = () => {
+  const e = intro * intro * (3 - 2 * intro);
+  burst = seg(e, .12, .9) ** 1.6;
+  sv(open, '--nd', seg(e, 0, .45).toFixed(4));
+  sv(open, '--dk', seg(e, .2, .65).toFixed(4));
+  sv(open, '--mf', seg(e, .55, 1).toFixed(4));
+  open.classList.toggle('dk', e > .45);
+  cities.forEach((c, i) => c.classList.toggle('on', i <= Math.floor(e * cities.length * .999)));
+};
+const playIntro = () => {
+  if (introRunning || intro === introTo) { if (!introRunning) paintIntro(); return; }
+  introRunning = true; let last = performance.now();
+  const step = (now) => {
+    const d = Math.min(50, Math.max(0, now - last)) / 1100; last = now;
+    intro = introTo > intro ? Math.min(introTo, intro + d) : Math.max(introTo, intro - d);
+    paintIntro();
+    if (intro !== introTo) requestAnimationFrame(step); else introRunning = false;
+  };
+  requestAnimationFrame(step);
+};
 const tick = () => {
   const vh = innerHeight;
   // Opener
-  { const p = progressOf(open); ballOn = inView(open);
-    burst = seg(p, .3, .62) ** 1.6;
-    sv(open, '--nd', seg(p, .2, .42).toFixed(4));
-    sv(open, '--dk', seg(p, .38, .56).toFixed(4));
-    sv(open, '--mf', seg(p, .52, .62).toFixed(4));
-    open.classList.toggle('dk', p > .47);
-    litWords(manifesto, seg(p, .58, .94));
-    cities.forEach((c, i) => c.classList.toggle('on', i <= Math.floor(p * cities.length * .999)));
-    document.body.classList.toggle('on-opener', rectOf(open).bottom > vh * .5 && p < .5); }
+  { ballOn = inView(open); const y = -rectOf(open).top;
+    if (y > 30) introTo = 1; else if (y < 10) introTo = 0;
+    document.body.classList.toggle('on-opener', rectOf(open).bottom > vh * .5 && !introTo);
+    if (reduceMotion || !ballOn) { intro = introTo; paintIntro(); } else playIntro(); }
   // Journey
   { const p = progressOf(jr), n = chs.length, f = clamp(p * n, 0, n - .0001), i = Math.floor(f), t = f - i, c = chs[i];
     chs.forEach((x, k) => x.classList.toggle('on', k === i)); jrBtns.forEach((x, k) => x.classList.toggle('on', k === i));
