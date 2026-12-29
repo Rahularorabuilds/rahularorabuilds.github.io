@@ -99,20 +99,39 @@ const cv = $('#st-ball');
 let burst = 0, asm = 0, asmTo = 0, ballOn = true, mx = 0, my = 0;
 (() => {
   const ctx = cv.getContext('2d');
-  const N = innerWidth < 700 ? 520 : 950;
-  const golds = ['#c9b37a', '#b89a55', '#e3cf8f', '#a8884a', '#f0de9e', '#d6bd78'];
+  const N = innerWidth < 700 ? 2000 : 3400;
+  const golds = ['#d9bf7c', '#c9ab63', '#ecd99c', '#d0b36c', '#f4e6b4', '#dcc587'], darks = ['#2b2722', '#38322a', '#211e1b'];
+  // Each colour in six strengths, so the ball can be lit from above
+  const shades = (h) => [.62, .74, .86, .96, 1.04, 1.12].map((k) => 'rgb(' + [1, 3, 5].map((i) => Math.min(255, Math.round(parseInt(h.substr(i, 2), 16) * k))).join(',') + ')');
+  const GS = golds.map(shades), DS = darks.map(shades);
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], norm = (a) => { const l = Math.hypot(...a); return a.map((v) => v / l); };
+  const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  // Football geometry: 12 pentagon centres, 20 hexagon centres, and the 30 seams between hexagons
+  const g = (1 + Math.sqrt(5)) / 2, pent = [], hex = [], seams = [];
+  for (const a of [-1, 1]) for (const b of [-g, g]) pent.push(norm([0, a, b]), norm([a, b, 0]), norm([b, 0, a]));
+  const near = (a, b) => dot(a, b) > .4 && dot(a, b) < .5;
+  for (let i = 0; i < 12; i++) for (let j = i + 1; j < 12; j++) if (near(pent[i], pent[j])) { seams.push([pent[i], pent[j]]); for (let k = j + 1; k < 12; k++) if (near(pent[i], pent[k]) && near(pent[j], pent[k])) hex.push(norm(pent[i].map((v, n) => v + pent[j][n] + pent[k][n]))); }
+  const isDark = (p) => Math.max(...pent.map((n) => dot(p, n))) / 2.32744 > Math.max(...hex.map((n) => dot(p, n))) / 2.26728;
   const flakes = [];
-  for (let i = 0; i < N; i++) {
-    const y = 1 - (i / (N - 1)) * 2, rad = Math.sqrt(1 - y * y), th = i * 2.399963;
+  const add = (p, dark, along, w, h) => {
     const a = Math.random() * Math.PI * 2, d = 1.4 + Math.random() * 1.6;
-    flakes.push({ x: Math.cos(th) * rad, y, z: Math.sin(th) * rad, s: 3 + Math.random() * 5, r: Math.random() * Math.PI, c: golds[i % golds.length],
-      j: .9 + Math.random() * .2, d: 1.5 + Math.random() * 3.5, spin: (Math.random() - .5) * 4, sx: Math.cos(a) * d, sy: Math.sin(a) * d, lag: Math.random() * .5 });
+    let u = along || norm(cross(p, Math.abs(p[1]) < .9 ? [0, 1, 0] : [1, 0, 0])), v = cross(p, u);
+    if (!along) { const q = Math.random() * Math.PI, c = Math.cos(q), n = Math.sin(q), t = u; u = t.map((x, i) => x * c + v[i] * n); v = v.map((x, i) => x * c - t[i] * n); }
+    flakes.push({ x: p[0], y: p[1], z: p[2], u, v, w, h, s: 3 + Math.random() * 5, r: Math.random() * Math.PI, c: golds[flakes.length % golds.length], cs: dark ? DS[flakes.length % 3] : GS[(Math.random() * 6) | 0],
+      j: along || Math.random() > .05 ? .985 + Math.random() * .03 : 1.04 + Math.random() * .1, d: 1.5 + Math.random() * 3.5, spin: (Math.random() - .5) * 4, sx: Math.cos(a) * d, sy: Math.sin(a) * d, lag: Math.random() * .5 });
+  };
+  const fit = Math.sqrt(3400 / N), later = [];
+  for (let i = 0; i < N; i++) {
+    const y = 1 - (i / (N - 1)) * 2, rad = Math.sqrt(1 - y * y), th = i * 2.399963, p = [Math.cos(th) * rad, y, Math.sin(th) * rad], w = (.056 + Math.random() * .03) * fit;
+    if (isDark(p)) later.push([p, true, null, w * .95, w * .8]); else add(p, false, null, w, w * .72);
   }
+  later.forEach((l) => add(...l));
+  for (const [a, b] of seams) for (let i = 0; i <= 12; i++) { const t = 1 / 3 + i / 36, p = norm(a.map((v, n) => v + (b[n] - v) * t)), e = b.map((v, n) => v - a[n]), k = dot(e, p); add(p, true, norm(e.map((v, n) => v - p[n] * k)), .04, .021); }
   let W = 0, H = 0, dpr = 1;
   const size = () => { dpr = Math.min(1.5, devicePixelRatio || 1); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * dpr; cv.height = H * dpr; };
   size(); addEventListener('resize', size);
   addEventListener('pointermove', (e) => { mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5; }, { passive: true });
-  let rot = 0, last = performance.now(), tx = 0, ty = 0; const out = flakes.map((f) => ({ x: 0, y: 0, z: 0, f }));
+  let rot = 0, last = performance.now(), tx = 0, ty = 0; const out = flakes.map((f) => ({ x: 0, y: 0, z: 0, nz: 0, ny: 0, nx: 0, l: 0, f })), sorted = out.slice();
   const ease = (t) => 1 - Math.pow(1 - t, 3);
   const draw = (now) => {
     const dt = Math.min(50, now - last); last = now;
@@ -122,7 +141,7 @@ let burst = 0, asm = 0, asmTo = 0, ballOn = true, mx = 0, my = 0;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
       // Ball sits in the space above the name, never behind it
       const nameTop = H - (innerWidth <= 900 ? 82 : 104) - Math.min(W * .15, H * .19) * .9;
-      const R = Math.min(W * (W < 700 ? .34 : .24), (nameTop - 80) * .46), cx = W / 2, cy = Math.max(R + 70, (nameTop + 40) / 2 + 10);
+      const R = Math.min(W * (W < 700 ? .34 : .24), (nameTop - 112) / 2.24), cx = W / 2, cy = (nameTop + 82) / 2;
       if (Math.abs(R - (cv._r || 0)) > .5 || Math.abs(cy - (cv._y || 0)) > .5) { cv._r = R; cv._y = cy; open.style.setProperty('--br', R.toFixed(1)); open.style.setProperty('--by', cy.toFixed(1)); open.style.setProperty('--bx', cx.toFixed(1)); }
       const ry = rot + tx * .6, rx = .25 + ty * .4, cyR = Math.cos(ry), syR = Math.sin(ry), cxR = Math.cos(rx), sxR = Math.sin(rx);
       for (const o of out) {
@@ -130,18 +149,25 @@ let burst = 0, asm = 0, asmTo = 0, ballOn = true, mx = 0, my = 0;
         let x = f.x * cyR - f.z * syR, z = f.x * syR + f.z * cyR, y = f.y * cxR - z * sxR; z = f.y * sxR + z * cxR;
         const k = f.j + burst * f.d, a = ease(clamp((asm - f.lag * (1 - asm)) / (1 - f.lag * .5)));
         const ox = (x * k) * a + f.sx * (1 - a), oy = (y * k) * a + f.sy * (1 - a), oz = z * k * a;
-        o.x = ox; o.y = oy; o.z = oz;
+        o.x = ox; o.y = oy; o.z = oz; o.nx = x; o.ny = y; o.nz = z; o.l = Math.min(1, (1 - a) + burst * 2.5);
       }
-      out.sort((p, q) => p.z - q.z);
-      for (const { x, y, z, f } of out) {
-        const persp = 2.6 / Math.max(1.2, 2.6 - z * .9), al = clamp((.35 + (z + 1) * .4) * (1 - burst * 1.05));
+      // Whole ball: only the near side shows, flat pieces first and dark panels on top. Flying apart: sort by depth.
+      const whole = asm > .97 && burst < .02, list = whole ? out : sorted.sort((p, q) => p.z - q.z), small = W < 700 ? .8 : 1;
+      for (const { x, y, z, nx, ny, nz, l, f } of list) {
+        const persp = 2.6 / Math.max(1.2, 2.6 - z * .9), show = l + (1 - l) * clamp((nz - .16) * 9);
+        const al = clamp((1 - l) + l * (.35 + (z + 1) * .4)) * show * clamp(1 - burst * 1.05);
         if (al <= .01) continue;
-        const px = cx + x * R * persp, py = cy + y * R * persp, w = Math.min(14, f.s * persp * (W < 700 ? .8 : 1));
-        const an = f.r + rot * f.spin + burst * f.spin * 2, c = Math.cos(an) * dpr, n = Math.sin(an) * dpr;
-        ctx.globalAlpha = al; ctx.fillStyle = f.c; ctx.setTransform(c, n, -n, c, px * dpr, py * dpr); ctx.fillRect(-w / 2, -w / 3, w, w * .66);
+        const px = cx + x * R * persp, py = cy + y * R * persp;
+        // Lying on the ball, a piece follows the surface; in the air, it tumbles
+        const u = f.u, v = f.v, S = R * persp * (1 - l), T = Math.min(14, f.s * persp * small) * l, an = f.r + rot * f.spin + burst * f.spin * 2, c = Math.cos(an) * T, n = Math.sin(an) * T;
+        const uz = u[0] * syR + u[2] * cyR, vz = v[0] * syR + v[2] * cyR;
+        const a1 = (u[0] * cyR - u[2] * syR) * f.w * S + c, b1 = (u[1] * cxR - uz * sxR) * f.w * S + n, c1 = (v[0] * cyR - v[2] * syR) * f.h * S - n * .66, d1 = (v[1] * cxR - vz * sxR) * f.h * S + c * .66;
+        const lit = (nz * .55 - ny * .6 - nx * .4 + .55) / 1.35;
+        ctx.globalAlpha = al; ctx.fillStyle = f.cs[l > .6 ? 3 : Math.max(0, Math.min(5, (lit * 6) | 0))];
+        ctx.setTransform(a1 * dpr, b1 * dpr, c1 * dpr, d1 * dpr, px * dpr, py * dpr); ctx.fillRect(-.5, -.5, 1, 1);
       }
       // On the second screen a few pieces keep drifting down behind the text
-      if (burst > .35) for (let i = 0; i < flakes.length; i += 13) {
+      if (burst > .35) for (let i = 0; i < flakes.length; i += Math.floor(flakes.length / (W < 700 ? 40 : 73))) {
         const f = flakes[i], sp = .012 + f.d * .006, fy = ((f.y + 1) / 2 + rot * sp * 6) % 1.1, fx = (f.lag * 2 + Math.sin(rot * 1.5 + i) * .02 + 1) % 1;
         const w = f.s * 1.1, an = f.r + rot * f.spin * 1.5, c = Math.cos(an) * dpr, n = Math.sin(an) * dpr;
         ctx.globalAlpha = (W < 900 ? .28 : .5) * clamp((burst - .35) / .5) * clamp((1.1 - fy) * 5) * clamp(fy * 8); ctx.fillStyle = f.c;
