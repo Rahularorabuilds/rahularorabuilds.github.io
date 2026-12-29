@@ -80,117 +80,6 @@ const progressOf = (el) => { const r = rectOf(el); return clamp(-r.top / Math.ma
 const inView = (el) => { const r = rectOf(el); return r.bottom > 0 && r.top < innerHeight; };
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
-// ---------- Matchday sound: every sound is built in the browser, no audio files ----------
-const soundBtn = $('#sound-btn');
-const sfx = (() => {
-  const AC = window.AudioContext || window.webkitAudioContext, OC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
-  let ctx = null, out = null, wet = null, bedGain = null, chantTimer = 0, on = false, ready = null;
-  const buf = {};
-  const R = (lo, hi) => lo + Math.random() * (hi - lo);
-  const noise = (c, sec) => { const b = c.createBuffer(1, Math.ceil(c.sampleRate * sec), c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return b; };
-  const filt = (c, type, f, q = 1) => { const n = c.createBiquadFilter(); n.type = type; n.frequency.value = f; n.Q.value = q; return n; };
-  // Mouth shapes: formant frequencies for "oh", "ah", "eh"
-  const VOWELS = [[430, 820, 2500], [720, 1150, 2600], [540, 1700, 2500]];
-
-  // A crowd is many separate voices spread left to right, each with its own pitch, vowel and rhythm
-  const crowd = (sec, voices, excited) => {
-    const sr = 32000, c = new OC(2, Math.ceil(sec * sr), sr), sum = c.createGain(); sum.connect(c.destination);
-    const hats = VOWELS.map((v) => [-.75, 0, .75].map((pan) => {
-      const inp = c.createGain(), pn = c.createStereoPanner ? c.createStereoPanner() : c.createGain(); if (pn.pan) pn.pan.value = pan;
-      v.forEach((f, i) => { const b = filt(c, 'bandpass', f, 5 + i * 2), g = c.createGain(); g.gain.value = [1, .6, .22][i]; inp.connect(b).connect(g).connect(pn); });
-      pn.connect(sum); return inp;
-    }));
-    for (let i = 0; i < voices; i++) {
-      const o = c.createOscillator(), g = c.createGain(); o.type = 'sawtooth';
-      const f0 = (Math.random() < .75 ? R(105, 190) : R(200, 310)) * (excited ? 1.45 : 1); o.detune.value = R(-40, 40);
-      g.gain.value = 0;
-      const v = excited ? (Math.random() < .75 ? 1 : 0) : Math.floor(Math.random() * 3);
-      o.connect(g).connect(hats[v][i % 3]);
-      if (excited) {
-        const st = R(0, .35), hold = R(1.4, sec - 1.6), lv = R(.5, 1);
-        o.frequency.setValueAtTime(f0 * .75, 0); o.frequency.linearRampToValueAtTime(f0 * R(1.05, 1.25), st + .5); o.frequency.linearRampToValueAtTime(f0 * .8, st + hold + 1);
-        g.gain.setValueAtTime(0, st); g.gain.linearRampToValueAtTime(lv, st + R(.12, .4)); g.gain.setValueAtTime(lv, st + hold); g.gain.linearRampToValueAtTime(0, Math.min(sec, st + hold + 1.2));
-      } else {
-        // Chatter: short phrases of syllables with gaps between them
-        let t = R(0, 2); o.frequency.setValueAtTime(f0, 0);
-        while (t < sec - .6) {
-          for (let n = Math.floor(R(3, 9)); n > 0 && t < sec - .4; n--) { const d = R(.1, .24), lv = R(.25, 1); o.frequency.linearRampToValueAtTime(f0 * R(.88, 1.18), t + d * .5); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(lv, t + d * .3); g.gain.linearRampToValueAtTime(0, t + d); t += d + R(.01, .06); }
-          t += R(.4, 2.2);
-        }
-      }
-      o.start();
-    }
-    // Air: the far side of the ground
-    const n = c.createBufferSource(), ng = c.createGain(); n.buffer = noise(c, 3); n.loop = true;
-    if (excited) { ng.gain.setValueAtTime(0, 0); ng.gain.linearRampToValueAtTime(3.2, .5); ng.gain.setValueAtTime(3.2, sec * .45); ng.gain.linearRampToValueAtTime(0, sec); } else ng.gain.value = .5;
-    n.connect(filt(c, 'bandpass', excited ? 1300 : 520, .5)).connect(ng).connect(sum); n.start();
-    return c.startRendering();
-  };
-  // Even out loudness; optionally fold the tail over the start so the loop has no seam
-  const finish = (b, level, fold) => {
-    const n = b.length, f = Math.floor((fold || 0) * b.sampleRate), r = ctx.createBuffer(2, n - f, b.sampleRate); let e = 0;
-    for (let ch = 0; ch < 2; ch++) { const x = b.getChannelData(ch), y = r.getChannelData(ch); for (let i = 0; i < n - f; i++) { let v = x[i]; if (i < f) { const k = i / f; v = v * Math.sqrt(k) + x[n - f + i] * Math.sqrt(1 - k); } y[i] = v; e += v * v; } }
-    const k = level / Math.sqrt(e / (2 * (n - f)) || 1); for (let ch = 0; ch < 2; ch++) { const y = r.getChannelData(ch); for (let i = 0; i < y.length; i++) y[i] *= k; }
-    return r;
-  };
-  const setup = () => {
-    if (ready || !AC || !OC) return ready;
-    ctx = new AC();
-    out = ctx.createGain(); out.gain.value = 0;
-    const lim = ctx.createDynamicsCompressor(); lim.threshold.value = -12; lim.ratio.value = 8; lim.attack.value = .004; lim.release.value = .25;
-    out.connect(lim).connect(ctx.destination);
-    // Stadium echo
-    const sr = ctx.sampleRate, ir = ctx.createBuffer(2, Math.floor(sr * 2.4), sr);
-    for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); let lp = 0; for (let i = 0; i < d.length; i++) { const t = i / sr; lp += ((Math.random() * 2 - 1) - lp) * (.55 - .4 * t / 2.4); d[i] = lp * Math.exp(-t * 2.6); } }
-    const rev = ctx.createConvolver(); rev.buffer = ir; wet = ctx.createGain(); wet.gain.value = 1; wet.connect(rev).connect(out);
-    bedGain = ctx.createGain(); bedGain.gain.value = 0; bedGain.connect(out); const s = ctx.createGain(); s.gain.value = .35; bedGain.connect(s).connect(wet);
-    ready = Promise.all([crowd(17, 70, false), crowd(5.5, 90, true)]).then(([m, r]) => {
-      buf.bed = finish(m, .07, 2); buf.roar = finish(r, .16);
-      const src = ctx.createBufferSource(); src.buffer = buf.bed; src.loop = true; src.connect(bedGain); src.start();
-      bedGain.gain.setTargetAtTime(1, ctx.currentTime, .8);
-    });
-    return ready;
-  };
-  const play = (b, { gain = 1, send = .4, rate = 1, at = 0, type, f, q } = {}) => {
-    const s = ctx.createBufferSource(), g = ctx.createGain(), w = ctx.createGain(); s.buffer = b; s.playbackRate.value = rate; g.gain.value = gain; w.gain.value = send;
-    let n = s; if (type) n = s.connect(filt(ctx, type, f, q)); n.connect(g); g.connect(out); g.connect(w).connect(wet); s.start(ctx.currentTime + at); return g;
-  };
-  const live = () => ctx && on;
-  // A short burst of filtered noise or a falling tone, the two building blocks for hits
-  const hit = (at, f, q, dur, gain, send, type = 'bandpass') => { const t = ctx.currentTime + at, g = play(buf.n || (buf.n = noise(ctx, 1)), { gain: 0, send, at, type, f, q }); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(gain, t + .003); g.gain.exponentialRampToValueAtTime(.0001, t + dur); };
-  const thump = (at, from, to, dur, gain, send = .3) => { const t = ctx.currentTime + at, o = ctx.createOscillator(), g = ctx.createGain(), w = ctx.createGain(); o.frequency.setValueAtTime(from, t); o.frequency.exponentialRampToValueAtTime(to, t + dur * .6); g.gain.setValueAtTime(gain, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur); w.gain.value = send; o.connect(g); g.connect(out); g.connect(w).connect(wet); o.start(t); o.stop(t + dur); };
-  const api = {
-    // Referee's whistle: two close tones fluttering, as the pea spins
-    whistle: () => { if (!live()) return; [[0, .16], [.24, .62]].forEach(([at, d]) => { const t = ctx.currentTime + at, g = ctx.createGain(), w = ctx.createGain(), fl = ctx.createOscillator(), fa = ctx.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.05, t + .02); g.gain.setValueAtTime(.05, t + d - .05); g.gain.linearRampToValueAtTime(0, t + d); fl.frequency.value = 34; fa.gain.value = 90; fl.connect(fa);
-      [2780, 2960].forEach((f) => { const o = ctx.createOscillator(); o.type = 'triangle'; o.frequency.value = f; fa.connect(o.frequency); o.connect(g); o.start(t); o.stop(t + d); }); fl.start(t); fl.stop(t + d); w.gain.value = .5; g.connect(out); g.connect(w).connect(wet); }); },
-    roar: (gain = 1) => { if (live()) ready.then(() => { if (live()) play(buf.roar, { gain, send: .5, rate: R(.95, 1.05) }); }); },
-    kick: () => { if (!live()) return; thump(0, 170, 52, .2, .55, .2); hit(0, 1900, .8, .05, .35, .2); },
-    net: () => { if (live()) { hit(0, 3800, .7, .32, .16, .3); hit(.05, 2300, .8, .25, .1, .3); } },
-    post: () => { if (live()) [610, 1480, 2590].forEach((f, i) => { const t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = f; g.gain.setValueAtTime(.16 / (i + 1), t); g.gain.exponentialRampToValueAtTime(.0001, t + .9 - i * .2); o.connect(g); g.connect(out); g.connect(wet); o.start(t); o.stop(t + 1); }); },
-    // "Ohhh": the roar slowed and darkened
-    groan: () => { if (live()) ready.then(() => { const t = ctx.currentTime, g = play(buf.roar, { gain: 0, send: .5, rate: .62, type: 'lowpass', f: 750, q: .7 }); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1.1, t + .3); g.gain.linearRampToValueAtTime(0, t + 2.2); }); },
-    // Terrace rhythm: a drum, answered by hundreds of hands
-    chant: (rounds = 3) => { if (!live()) return; const b = .27; for (let r = 0; r < rounds; r++) { const s = r * b * 8; [0, 2, 4, 5, 6].forEach((k) => { thump(s + k * b, 105, 48, .3, .16, .7); for (let i = 0; i < 9; i++) hit(s + k * b + R(0, .05), R(900, 2100), 1.2, .07, .035, .8); }); } },
-    set: (v) => {
-      on = v; if (v) { setup(); if (ctx) ctx.resume(); } if (!ctx) return;
-      out.gain.cancelScheduledValues(ctx.currentTime); out.gain.setTargetAtTime(v ? 1 : 0, ctx.currentTime, v ? .3 : .15);
-      clearTimeout(chantTimer); const next = () => { chantTimer = setTimeout(() => { if (!document.hidden) api.chant(Math.random() < .5 ? 2 : 3); next(); }, R(20000, 36000)); }; if (v) next();
-    },
-    buf,
-  };
-  // Go quiet when the visitor switches tab
-  document.addEventListener('visibilitychange', () => { if (!ctx) return; if (document.hidden) ctx.suspend(); else if (on) ctx.resume(); });
-  return api;
-})();
-let playing = false;
-const cheer = () => sfx.roar();
-const setSound = (on) => {
-  playing = on; sfx.set(on); if (on) sfx.whistle();
-  soundBtn.classList.toggle('on', on); soundBtn.setAttribute('aria-pressed', on); $('.sound-txt', soundBtn).textContent = on ? 'Sound on' : 'Sound off';
-};
-soundBtn.addEventListener('click', () => { setSound(!playing); if (playing) setTimeout(cheer, 700); });
-window.raCheer = cheer; window.raSfx = sfx;
-
 // ---------- Mobile menu ----------
 const menuBtn = $('#menu-btn'), menu = $('#menu');
 const setMenu = (open) => { menu.hidden = !open; menuBtn.setAttribute('aria-expanded', open); menuBtn.textContent = open ? 'Close' : 'Menu'; document.body.style.overflow = open ? 'hidden' : ''; };
@@ -258,30 +147,25 @@ let burst = 0, asm = 0, asmTo = 0, ballOn = true, mx = 0, my = 0;
   requestAnimationFrame(draw);
 })();
 
-// Loader → "Ready for kick-off?" → enter
+// Loader: confetti gathers, then the site opens by itself
 (() => {
-  const pct = $('#st-pct'), load = $('#st-load'), enterBox = $('#st-enter');
-  const reveal = () => { open.classList.add('on'); };
-  const unlock = (withSound) => {
+  const pct = $('#st-pct'), load = $('#st-load');
+  const enter = () => {
     try { sessionStorage.setItem('ra-entered', '1'); } catch (e) {}
-    if (withSound) { setSound(true); setTimeout(() => { cheer(); sfx.chant(2); }, 800); }
-    enterBox.hidden = true; document.body.classList.remove("locked"); reveal(); requestAnimationFrame(() => window.raTick && window.raTick());
+    load.classList.add('done'); open.classList.add('on'); document.body.classList.remove('locked');
+    requestAnimationFrame(() => window.raTick && window.raTick());
   };
   let seen = false; try { seen = sessionStorage.getItem('ra-entered') === '1'; } catch (e) {}
-  if (seen || new URLSearchParams(location.search).has('skipintro')) { asm = asmTo = 1; load.classList.add('done'); unlock(false); return; }
+  if (seen || new URLSearchParams(location.search).has('skipintro')) { asm = asmTo = 1; enter(); return; }
   let p = 0, loaded = document.readyState === 'complete';
   addEventListener('load', () => { loaded = true; });
+  setTimeout(() => { loaded = true; }, 5000);          // never keep a visitor waiting on a slow connection
   const step = () => {
     p = Math.min(100, p + (loaded ? 1.6 : (p < 88 ? 1.2 : 0)));
-    asmTo = p / 100; pct.textContent = Math.round(p); load.style.setProperty("--lp", (p / 100).toFixed(3));
-    if (p < 100) return setTimeout(step, reduceMotion ? 5 : 30);
-    load.classList.add('done'); reveal();
-    setTimeout(() => { enterBox.hidden = false; $('#enter-sound').focus({ preventScroll: true }); }, 700);
+    asmTo = p / 100; pct.textContent = Math.round(p); load.style.setProperty('--lp', (p / 100).toFixed(3));
+    if (p < 100) setTimeout(step, reduceMotion ? 5 : 30); else enter();
   };
   step();
-  $('#enter-sound').addEventListener('click', () => unlock(true));
-  $('#enter-quiet').addEventListener('click', () => unlock(false));
-  addEventListener('keydown', (e) => { if (e.key === 'Escape' && document.body.classList.contains('locked') && asmTo >= 1) unlock(false); });
 })();
 // Stagger the letters of the name
 $$('.st-name .w').forEach((w, wi) => [...w.children].forEach((i, n) => { i.style.transitionDelay = `${(n + wi * 5) * .06}s`; }));
@@ -356,7 +240,7 @@ addEventListener('resize', tick);
 // ---------- Contact: gold confetti burst ----------
 let burstDone = false;
 function burstOnce() {
-  if (burstDone || reduceMotion) return; burstDone = true; cheer();
+  if (burstDone || reduceMotion) return; burstDone = true;
   const c = $('#ct-burst'), x = c.getContext('2d'), dpr = Math.min(2, devicePixelRatio || 1);
   const W = c.clientWidth, H = c.clientHeight; c.width = W * dpr; c.height = H * dpr; x.scale(dpr, dpr);
   const golds = ['#c9b37a', '#e3cf8f', '#f0de9e', '#a8884a', '#e0321f', '#f2eee5'];
@@ -509,7 +393,7 @@ if (pk.zones) {
       ty = ty + 70;
       tx = tx + (Math.random() < 0.5 ? -60 : 60);
     }
-    pk.ball.classList.add('flying'); sfx.kick();
+    pk.ball.classList.add('flying');
     requestAnimationFrame(() => {
       pk.ball.style.setProperty('--x', `${tx}px`);
       pk.ball.style.setProperty('--y', `${ty}px`);
@@ -521,7 +405,7 @@ if (pk.zones) {
         state.goals += 1;
         const net = pk.goal.querySelector('.pk-net');
         net.classList.remove('ripple'); void net.offsetWidth; net.classList.add('ripple');
-        showBanner('GOAL!', true); sfx.net(); sfx.roar();
+        showBanner('GOAL!', true);
         const f = nextFact();
         pk.factTitle.textContent = f.q ? f.q : `${f.cat} fact`;
         pk.factText.textContent = f.q ? `Answer: ${f.text}` : f.text;
@@ -529,7 +413,7 @@ if (pk.zones) {
         const badge = pk.fact.querySelector(".pkf-badge"); if (badge) badge.textContent = f.q ? "Q" : "✓";
         pk.fact.classList.remove('unlocked'); void pk.fact.offsetWidth; pk.fact.classList.add('unlocked');
       } else {
-        showBanner(outcome === 'post' ? 'Off the post!' : 'Saved!', false); if (outcome === 'post') sfx.post(); else sfx.kick(); sfx.groan();
+        showBanner(outcome === 'post' ? 'Off the post!' : 'Saved!', false);
         pk.hint.textContent = outcome === 'post' ? 'So close. Aim a little inside the frame.' : 'The keeper guessed right. Try another corner.';
       }
       updateScore();
@@ -614,7 +498,7 @@ if (pk.zones) {
       const lab = g.querySelector('.pb-label'); lab.classList.toggle('done', done); lab.classList.toggle('here', here);
     });
     const goal = p > 0.985;
-    if (goal && !scored) { scored = true; goalTxt.classList.add('on'); net.classList.remove('shake'); void net.getBBox(); net.classList.add('shake'); if (window.raCheer) window.raCheer(); }
+    if (goal && !scored) { scored = true; goalTxt.classList.add('on'); net.classList.remove('shake'); void net.getBBox(); net.classList.add('shake'); }
     if (!goal && scored) { scored = false; goalTxt.classList.remove('on'); }
   };
   glide.on(update);
