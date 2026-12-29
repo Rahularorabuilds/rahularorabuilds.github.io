@@ -188,6 +188,21 @@ const drift = $('.drift'), tv = $('#travel'), ct = $('#contact'), ctLit = $('.ct
 const navLinks = $$('.bar-nav a'), navTargets = navLinks.map((a) => $(a.getAttribute('href')));
 
 const tkTrack = $('.tsr-track'), tvTrack = $('.tv-track');
+// Scenes play on a clock, not on scroll distance: scrolling only picks the scene, so nothing can stop halfway
+const plays = new Map();
+const play = (el, on, ms, paint, once) => {
+  let a = plays.get(el); if (!a) { plays.set(el, a = { on: false, done: false, id: 0 }); paint(0); }
+  if (on === a.on) return; a.on = on;
+  if (!on || (once && a.done)) return;
+  a.done = true; const id = ++a.id;
+  if (reduceMotion) { paint(1); return; }
+  let t = 0, last = performance.now(); paint(0);
+  const step = (now) => { if (id !== a.id) return; t = Math.min(1, t + Math.min(50, Math.max(0, now - last)) / ms); last = now; paint(1 - Math.pow(1 - t, 2.2)); if (t < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+};
+// Which scene of a pinned section is showing, and has the section arrived yet
+const scene = (sec, n) => { const r = rectOf(sec); return { i: Math.min(n - 1, Math.floor(progressOf(sec) * n)), here: r.top < innerHeight * .45 && r.bottom > innerHeight * .3 }; };
+
 // Opener: the first small scroll plays the whole change to "Built to build" by itself; scrolling back to the top reverses it
 let intro = 0, introTo = 0, introRunning = false;
 const paintIntro = () => {
@@ -218,35 +233,30 @@ const tick = () => {
     document.body.classList.toggle('on-opener', rectOf(open).bottom > vh * .5 && !introTo);
     if (reduceMotion || !ballOn) { intro = introTo; paintIntro(); } else playIntro(); }
   // Journey
-  { const p = progressOf(jr), n = chs.length, f = clamp(p * n, 0, n - .0001), i = Math.floor(f), t = f - i, c = chs[i];
+  { const { i, here } = scene(jr, chs.length), c = chs[i];
     chs.forEach((x, k) => x.classList.toggle('on', k === i)); jrBtns.forEach((x, k) => x.classList.toggle('on', k === i));
     if (jrSticky.dataset.ch !== String(i)) jrSticky.dataset.ch = i; sv(jrSticky, '--c', c.dataset.c); sv(jrSticky, '--c2', c.dataset.c2);
-    sv(jrSticky, '--sy', (i === 1 ? seg(t, 0, .3) : 1).toFixed(4));
-    sv(c, '--turn', seg(t, .02, .42).toFixed(4)); sv(c, '--wipe', seg(t, .12, .5).toFixed(4));
-    sv(c, '--num', seg(t, .3, .55).toFixed(4)); sv(c, '--cap', seg(t, .38, .6).toFixed(4)); }
+    chs.forEach((x, k) => play(x, here && k === i, 1300, (t) => { sv(x, '--turn', seg(t, 0, .7).toFixed(4)); sv(x, '--wipe', seg(t, .15, .85).toFixed(4)); sv(x, '--num', seg(t, .4, .9).toFixed(4)); sv(x, '--cap', seg(t, .5, 1).toFixed(4)); })); }
   // Numbers
-  { const p = progressOf(nb), n = nbItems.length, f = clamp(p * n, 0, n - .0001), i = Math.floor(f), t = f - i;
-    nbFlag.forEach((x, k) => sv(x, "--fl", seg(p, k * .04, .12 + k * .04).toFixed(4))); sv(nb, "--fl3", seg(p, .1, .2).toFixed(4));
-    nbItems.forEach((it, k) => { it.classList.toggle('on', k === i); if (k === i) { const g = seg(t, 0, .45); sv(it, '--in', g.toFixed(4)); st($('b', it), fmt(it, g)); } });
+  { const { i, here } = scene(nb, nbItems.length);
+    nbItems.forEach((it, k) => { it.classList.toggle('on', k === i); play(it, here && k === i, 1100, (t) => { sv(it, '--in', t.toFixed(4)); st($('b', it), fmt(it, t)); }); });
     st(nbI, String(i + 1).padStart(2, '0')); }
   // Toolkit
   sv(tkTrack, '--p', progressOf(tk).toFixed(5));
   // Products
-  { const p = progressOf(wk), n = wkPs.length, f = clamp(p * n, 0, n - .0001), i = Math.floor(f), t = f - i;
-    wkPs.forEach((x, k) => x.classList.toggle('on', k === i)); const c = wkPs[i];
-    sv(c, '--t', t.toFixed(4)); sv(c, '--in', seg(t, 0, .4).toFixed(4));
-    sv(c, '--wipe', seg(t, .1, .45).toFixed(4)); sv(c, '--cap', seg(t, .3, .55).toFixed(4)); }
-  // Case study
-  { const p = progressOf(cs), f = clamp(p * 1.25 * 4, 0, 3.9999), i = Math.floor(f), t = f - i;
-    csS.forEach((x, k) => { x.classList.toggle('on', k === i); if (k === i) sv(x, '--fill', seg(t, 0, .6).toFixed(4)); });
-    const g = seg(p, .55, .9); csBars.forEach((b, k) => sv(b, '--g', seg(g, k * .25, .5 + k * .25).toFixed(4))); }
+  { const { i, here } = scene(wk, wkPs.length);
+    wkPs.forEach((x, k) => { x.classList.toggle('on', k === i); play(x, here && k === i, 1100, (t) => { sv(x, '--t', t.toFixed(4)); sv(x, '--in', seg(t, 0, .75).toFixed(4)); sv(x, '--wipe', seg(t, .15, .85).toFixed(4)); sv(x, '--cap', seg(t, .45, 1).toFixed(4)); }); }); }
+  // Case study: the "before" bar arrives with the problem, the saving and the result arrive with the impact
+  { const { i, here } = scene(cs, csS.length);
+    csS.forEach((x, k) => { x.classList.toggle('on', k === i); play(x, here && k === i, 800, (t) => sv(x, '--fill', t.toFixed(4))); });
+    csBars.forEach((b, k) => play(b, here && (k === 0 || i === csS.length - 1), 900 + k * 350, (t) => sv(b, '--g', seg(t, k * .2, 1).toFixed(4)), k === 0)); }
   // Method rows slide in from alternating sides
-  mdRows.forEach((r) => { const b = rectOf(r); const v = seg(vh - b.top, 0, vh * .55); sv(r, '--in', v.toFixed(4)); r.classList.toggle('hit', b.top < vh * .5 && b.bottom > vh * .2); });
-  { const b = rectOf(mdNote); litWords(mdNote, seg(vh - b.top, vh * .1, vh * .6)); }
+  mdRows.forEach((r) => { const b = rectOf(r); play(r, b.top < vh * .82, 800, (t) => sv(r, '--in', t.toFixed(4)), true); r.classList.toggle('hit', b.top < vh * .5 && b.bottom > vh * .2); });
+  litWords(mdNote, rectOf(mdNote).top < vh * .75 ? 1 : 0);
   bdRows.forEach((r) => { const b = rectOf(r); r.classList.toggle('hit', b.top < vh * .55 && b.bottom > vh * .3); });
   if (drift) sv(drift, '--p', progressOf(drift).toFixed(4));
   sv(tvTrack, '--p', progressOf(tv).toFixed(5));
-  { const b = rectOf(ct); litWords(ctLit, seg(vh - b.top, vh * .15, vh * .7)); sv(ctBig, '--in', seg(vh - b.top, vh * .4, vh * .85).toFixed(4)); if (b.top < vh * .4) burstOnce(); }
+  { const b = rectOf(ct); litWords(ctLit, b.top < vh * .6 ? 1 : 0); play(ctBig, b.top < vh * .5, 900, (t) => sv(ctBig, '--in', t.toFixed(4)), true); if (b.top < vh * .4) burstOnce(); }
   // Top-bar highlight
   let cur = -1; navTargets.forEach((t, k) => { if (t && rectOf(t).top < vh * .5) cur = k; });
   navLinks.forEach((a, k) => a.classList.toggle('on', k === cur));

@@ -640,3 +640,6 @@ html { scroll-behavior: auto; }
 /* Opener plays by itself on the first scroll, so it only needs one extra screen of height */
 .st-open { height: 200vh; }
 .st-manifesto .st-big { line-height: 1.04 !important; }
+
+/* Scenes play by themselves, so each one needs only a short scroll before the next */
+.jr { height: 380vh; } .nb { height: 400vh; } .wk { height: 380vh; } .cs { height: 380vh; }
