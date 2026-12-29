@@ -140,6 +140,13 @@ let burst = 0, asm = 0, asmTo = 0, ballOn = true, mx = 0, my = 0;
         const an = f.r + rot * f.spin + burst * f.spin * 2, c = Math.cos(an) * dpr, n = Math.sin(an) * dpr;
         ctx.globalAlpha = al; ctx.fillStyle = f.c; ctx.setTransform(c, n, -n, c, px * dpr, py * dpr); ctx.fillRect(-w / 2, -w / 3, w, w * .66);
       }
+      // On the second screen a few pieces keep drifting down behind the text
+      if (burst > .35) for (let i = 0; i < flakes.length; i += 13) {
+        const f = flakes[i], sp = .012 + f.d * .006, fy = ((f.y + 1) / 2 + rot * sp * 6) % 1.1, fx = (f.lag * 2 + Math.sin(rot * 1.5 + i) * .02 + 1) % 1;
+        const w = f.s * 1.1, an = f.r + rot * f.spin * 1.5, c = Math.cos(an) * dpr, n = Math.sin(an) * dpr;
+        ctx.globalAlpha = (W < 900 ? .28 : .5) * clamp((burst - .35) / .5) * clamp((1.1 - fy) * 5) * clamp(fy * 8); ctx.fillStyle = f.c;
+        ctx.setTransform(c, n, -n, c, fx * W * dpr, fy * H * dpr); ctx.fillRect(-w / 2, -w / 3, w, w * .66);
+      }
       ctx.globalAlpha = 1;
     }
     requestAnimationFrame(draw);
