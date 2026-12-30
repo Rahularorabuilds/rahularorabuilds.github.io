@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Permanent+Marker&family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=202612291620">
+  <link rel="stylesheet" href="styles.css?v=202612301230">
 </head>
 <body class="locked">
 <div class="grain" aria-hidden="true"></div>
@@ -59,15 +59,18 @@
 <!-- ============ 02 JOURNEY: four chapters ============ -->
 <section class="sc jr" id="journey" aria-label="My journey in four chapters">
   <div class="jr-sticky">
-    <nav class="jr-nav" aria-label="Chapters"><button data-ch="0">Delhi University</button><button data-ch="1">RateGain</button><button data-ch="2">Masters' Union</button><button data-ch="3">The builder</button></nav>
+    <nav class="jr-nav" aria-label="Chapters"><button data-ch="0"><span class="wide">Modern School &amp; Delhi University</span><span class="slim">School &amp; DU</span></button><button data-ch="1">RateGain</button><button data-ch="2">Masters' Union</button><button data-ch="3">The builder</button></nav>
     <div class="jr-stripe" aria-hidden="true"></div>
+    <canvas id="jr-fabric" aria-hidden="true"></canvas>
     <div class="jr-stage">
       <article class="jr-ch kid" data-c="#e0321f" data-c2="#4d140d">
         <div class="jr-streaks" aria-hidden="true"></div>
         <div class="jr-word" aria-hidden="true">The roots</div>
         <img class="jr-img duo" src="assets/duo-kid.webp" alt="Rahul as a toddler in a cap, smiling" width="598" height="820">
-        <div class="jr-num" aria-hidden="true">8.12</div>
-        <div class="jr-cap"><span>Chapter 01 · Delhi University</span><h3>The roots</h3><p>B.Com (Hons) at Deen Dayal Upadhyaya College, finishing with an 8.12 CGPA. Class XII Commerce at Modern School with 92.8%. Where spreadsheets first started making sense.</p></div>
+        <div class="jr-num duo-num" aria-hidden="true"><span><b>92.8%</b><i>Modern School</i></span><span><b>8.12</b><i>Delhi University</i></span></div>
+        <div class="jr-cap"><span>Chapter 01 · Modern School &amp; Delhi University</span><h3>The roots</h3>
+          <p><strong>Modern School</strong>Class XII Commerce, finishing with 92.8%.</p>
+          <p><strong>Delhi University</strong>B.Com (Hons) at Deen Dayal Upadhyaya College, with an 8.12 CGPA. Where spreadsheets first started making sense.</p></div>
       </article>
       <article class="jr-ch" data-c="#f08a24" data-c2="#3d2108">
         <div class="jr-word" aria-hidden="true">The grind</div>
@@ -293,6 +296,6 @@
   </svg>
 </nav>
 
-<script src="script.js?v=202612291620"></script>
+<script src="script.js?v=202612301230"></script>
 </body>
 </html>

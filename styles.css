@@ -670,3 +670,29 @@ html { scroll-behavior: auto; }
 @media (min-width: 901px) and (max-height: 760px) { .st-manifesto .st-big { font-size: 13vh !important; margin-bottom: 16px !important; } .st-proof li { padding: 16px 18px; } }
 @media (max-width: 900px) { .st-pitch { top: 78%; width: 120vw; height: 120vw; } }
 @media (max-width: 900px) and (max-height: 720px) { .st-manifesto { gap: 14px; } .st-manifesto .st-big { font-size: 44px !important; margin-bottom: 10px !important; } .st-proof li { padding: 10px 12px; } }
+
+/* Shirt fabric that sweeps between journey chapters */
+#jr-fabric { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 5; visibility: hidden; pointer-events: none; }
+.jr-sticky[data-sweep] .jr-nav button { color: #fff; opacity: 1; text-shadow: 0 1px 8px rgba(0, 0, 0, .55); }
+.jr { height: 460vh; }
+
+/* Roots: school and university side by side */
+.jr-nav .slim { display: none; }
+.jr-num.duo-num { display: flex; gap: 3vw; align-items: flex-end; font-size: clamp(46px, 7vw, 124px); background: none; -webkit-background-clip: border-box; background-clip: border-box; }
+.duo-num b { display: block; font-weight: 400; background: linear-gradient(160deg, var(--gold-1), #b8974f 55%, #8d7236); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.duo-num i { display: block; margin-top: 12px; font: 700 clamp(.66rem, .95vw, .9rem)/1.2 var(--grot); letter-spacing: .1em; text-transform: uppercase; color: var(--cream); }
+.jr-cap p strong { display: block; color: var(--cream); font-size: 1.02rem; }
+.jr-ch.kid .jr-cap p { margin: 12px 0 0; }
+@media (max-width: 900px) {
+  .jr-nav .wide { display: none; } .jr-nav .slim { display: inline; }
+  .jr-num.duo-num { font-size: 12vw; gap: 5vw; } .duo-num i { margin-top: 6px; font-size: .62rem; }
+  .jr-ch.kid .jr-cap p { margin: 6px 0 0; }
+}
+@media (max-width: 900px) {
+  /* Scores on top, face clear in the middle, text over the jacket */
+  .jr-ch.kid .jr-num.duo-num { top: 104px; bottom: auto; left: 5vw; right: 5vw; justify-content: space-between; font-size: 14vw; }
+  .jr-ch.kid .jr-img { height: 56vh; }
+  .jr-ch.kid .jr-cap { top: auto; bottom: calc(var(--bar-h) + 17vw + 22px); padding: 10px 14px; }
+  .jr-ch.kid .jr-cap > span { display: none; }
+  .jr-ch.kid .jr-cap p { font-size: .86rem; line-height: 1.45; } .jr-ch.kid .jr-cap p:first-of-type { margin-top: 0; }
+}
