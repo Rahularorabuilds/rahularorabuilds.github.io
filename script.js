@@ -47,8 +47,6 @@ const glide = (() => {
   addEventListener('scroll', wake, { passive: true }); addEventListener('resize', () => { stop(); wake(); });
   return {
     on: (f) => subs.push(f), wake,
-    get dest() { return tween ? tween.to : active ? target : scrollY; }, get jumping() { return !!tween; },
-    snap: (y) => { tween = null; active = false; pos = target = viewY = y; scrollTo(0, y); wake(); },
     to: (y) => {
       y = clamp(y, 0, maxY());
       if (reduceMotion) { scrollTo(0, y); return; }
@@ -209,11 +207,6 @@ $$('.st-name .w').forEach((w, wi) => [...w.children].forEach((i, n) => { i.style
 // Scene wiring
 // =========================================================
 const words = $$('.st-manifesto .lw'), cities = $$('.st-cities span');
-const jr = $('#journey'), chs = $$('.jr-ch'), jrBtns = $$('.jr-nav button'), jrSticky = $('.jr-sticky');
-chs.forEach((c) => c.style.setProperty('--cc', c.dataset.c));
-const jumpTo = (sec, frac) => { const top = sec.getBoundingClientRect().top + scrollY; glide.to(top + (sec.offsetHeight - innerHeight) * frac); };
-jrBtns.forEach((b) => b.addEventListener('click', () => jumpTo(jr, (+b.dataset.ch + .55) / chs.length)));
-
 const nb = $('#numbers'), nbItems = $$('.nb-it'), nbFlag = $$('.nb-flag i');
 const fmt = (it, t) => { const to = +it.dataset.to, v = Math.round(to * t); return `${it.dataset.pre}${v}${it.dataset.suf}`; };
 const tk = $('#toolkit'), wk = $('#work'), wkPs = $$('.wk-p');
@@ -260,13 +253,14 @@ const playIntro = () => {
   };
   requestAnimationFrame(step);
 };
-// ---------- Journey: shirt fabric sweeps across, and the next chapter is behind it ----------
-// Runs on its own clock. Scrolling only says which chapter is wanted, so it can never stop halfway.
-const fabric = (() => {
-  const cv = $('#jr-fabric'), kits = [['1', '#c92b1c', '#f2eee5'], ['2', '#ec8420', '#1c1c1f'], ['3', '#3c62ee', '#f2eee5'], ['4', '#c9a552', '#1c1c1f']];
-  let gl = null, U = {}, tex = [], state = 'idle', busy = false, slow = 0;
-  const VS = 'attribute vec2 a;varying vec2 v;void main(){v=a;gl_Position=vec4(a,0.,1.);}';
-  const FS = `precision highp float;varying vec2 v;uniform sampler2D tex;uniform float T,asp,ph,edgeL,edgeR;uniform vec3 col;
+// ---------- Journey: four boxes on one screen, each with its own dancing shirt ----------
+const jr = $('#journey'), jrBoxes = $$('.jb', jr);
+const shirts = (() => {
+  const cv = $('#jr-shirts'), slots = $$('.jb-j', jr);
+  const kits = [{ n: '1', c: '#c92b1c', c2: '#4d140d', k: 'stripes', t: '#f2eee5' }, { n: '2', c: '#ec8420', c2: '#3d2108', k: 'hoops', t: '#1c1c1f' }, { n: '3', c: '#3c62ee', c2: '#0c1a4d', k: 'sash', t: '#f2eee5' }, { n: '4', c: '#c9a552', c2: '#3a2c0c', k: 'plain', t: '#1c1c1f' }];
+  let gl = null, U = {}, tex = [], spots = [], state = 'idle', on = false, slow = 0;
+  const VS = 'attribute vec2 a;uniform vec4 box;varying vec2 v;void main(){v=a;gl_Position=vec4(box.xy+a*box.zw,0.,1.);}';
+  const FS = `precision highp float;varying vec2 v;uniform sampler2D tex;uniform float T,ph;
 float hs(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*f*(f*(f*6.-15.)+10.);return mix(mix(hs(i),hs(i+vec2(1,0)),f.x),mix(hs(i+vec2(0,1)),hs(i+vec2(1,1)),f.x),f.y);}
 mat2 R(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}
@@ -275,85 +269,58 @@ float fold(vec2 p){p+=ph*7.;vec2 q=R(.62)*p;q+=.55*vec2(ns(q*.8+vec2(T*.16,0.)),
  a=1.-sqrt((2.*a-1.)*(2.*a-1.)+.004);return a*a*.62+b*.3+d*.08;}
 vec3 nrm(vec2 p,float k){float e=.012,h=fold(p);return normalize(vec3((h-fold(p+vec2(e,0.)))/e*k,(h-fold(p+vec2(0.,e)))/e*k,1.));}
 void main(){
- vec2 p=v*vec2(asp,1.);float w=(ns(vec2(v.y*2.2,T*.6+ph))-.5)*.09+(ns(vec2(v.y*6.,T*.9))-.5)*.02,x=v.x*.5+.5;
- float al=smoothstep(edgeL-.001,edgeL+.001,x+w)*(1.-smoothstep(edgeR-.001,edgeR+.001,x+w));if(al<.01)discard;
- vec3 n=nrm(p*.95,.5);float z=1.02/min(1.,asp*1.5);vec2 uv=p*.5+n.xy*.011;uv=vec2(.5+uv.x*z,.5-uv.y*z);
- vec4 t=texture2D(tex,clamp(uv,0.,1.));t*=step(0.,uv.x)*step(uv.x,1.)*step(0.,uv.y)*step(uv.y,1.);t.rgb=col*(1.-t.a)+t.rgb;
- vec3 L=normalize(vec3(-.55,.6,.62)),H=normalize(L+vec3(0,0,1));float df=max(dot(n,L),0.),sp=pow(max(dot(n,H),0.),22.),ri=pow(1.-n.z,1.6);
- vec3 c=t.rgb*(.07+pow(df,1.7)*1.5)+(t.rgb*.5+.2)*sp*.42+t.rgb*ri*.12;
- c*=1.+sin(gl_FragCoord.x*1.6)*sin(gl_FragCoord.y*1.6)*.035;c+=(hs(gl_FragCoord.xy+fract(T))-.5)*.035;
- c*=.62+.38*smoothstep(0.,.05,min(x-edgeL+.05,edgeR+.05-x));gl_FragColor=vec4(clamp(c,0.,1.)*al,al);}`;
+ // The dance: shoulders sway, the hem swings behind them, sleeves flap, the body turns a little
+ vec2 p=v;float b=T*3.1+ph*1.7,down=.5-p.y*.5;
+ p.y-=abs(sin(b))*.035-.02;p.x-=sin(b)*.055*(.35+down*down*1.5)+sin(b*.5+down*4.)*.018*down;
+ p=R(sin(b)*.045)*p;p.x/=.93+.07*cos(b*.5);
+ float sl=smoothstep(.42,.95,abs(p.x));p.y-=sl*sin(b*2.+sign(p.x)*1.2)*.05;p.x+=sin(p.y*7.-T*4.+ph)*.011*smoothstep(.1,1.,down);
+ vec3 n=nrm(p*1.05,.34);p+=n.xy*.014;vec2 uv=vec2(p.x*.5+.5,.5-p.y*.5);vec4 t=texture2D(tex,clamp(uv,0.,1.));float al=t.a;if(al<.01)discard;t.rgb/=max(al,.001);
+ vec3 L=normalize(vec3(-.55,.6,.62)),H=normalize(L+vec3(0,0,1));float df=max(dot(n,L),0.),sp=pow(max(dot(n,H),0.),22.);
+ vec3 c=t.rgb*(.34+df*1.05)+(t.rgb*.4+.2)*sp*.22;c+=(hs(gl_FragCoord.xy+fract(T))-.5)*.03;gl_FragColor=vec4(clamp(c,0.,1.)*al,al);}`;
+  // The back of a plain, unbranded shirt
+  const sew = (k) => { const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = c.height = 1024;
+const body=new Path2D('M372 120 C420 150 604 150 652 120 L742 158 C772 172 790 190 806 222 L914 420 L786 492 L738 410 C732 560 742 760 750 930 C600 962 424 962 274 930 C282 760 292 560 286 410 L238 492 L110 420 L218 222 C234 190 252 172 282 158 Z');
+ x.fillStyle=k.c;x.fill(body);x.save();x.clip(body);x.fillStyle=k.c2;
+ if(k.k==='stripes')for(let i=-1;i<9;i++)x.fillRect(268+i*74,0,30,1024);if(k.k==='hoops')for(let i=0;i<7;i++)x.fillRect(0,180+i*120,1024,46);
+ if(k.k==='sash'){x.translate(512,512);x.rotate(-.7);x.fillRect(-800,-70,1600,140);x.rotate(.7);x.translate(-512,-512)}
+ if(k.k==='plain'){x.globalAlpha=.35;for(let i=0;i<26;i++)x.fillRect(80+i*36,0,4,1024);x.globalAlpha=1}
+ x.fillStyle=k.k==='plain'||k.k==='hoops'?'#1c1c1f':k.c2;x.lineWidth=0;
+ x.strokeStyle=k.t;x.lineWidth=20;x.beginPath();x.moveTo(110,420);x.lineTo(238,492);x.moveTo(914,420);x.lineTo(786,492);x.stroke();x.lineWidth=16;x.beginPath();x.moveTo(270,926);x.quadraticCurveTo(512,964,754,926);x.stroke();
+ x.strokeStyle='rgba(0,0,0,.32)';x.lineWidth=5;x.beginPath();x.moveTo(284,160);x.quadraticCurveTo(268,300,287,420);x.moveTo(740,160);x.quadraticCurveTo(756,300,737,420);x.stroke();
+ x.strokeStyle=k.t;x.lineWidth=26;x.beginPath();x.moveTo(366,118);x.quadraticCurveTo(512,172,658,118);x.stroke();
+ if(k.k==='stripes'||k.k==='hoops'){x.fillStyle=k.c;x.beginPath();x.roundRect(330,205,364,520,30);x.fill()}
+ x.fillStyle=k.t;x.textAlign='center';x.textBaseline='middle';x.font='92px Anton';x.fillText('A R O R A',512,268);x.font='370px Anton';x.fillText(k.n,512,520);x.restore();return c; };
+  // Without WebGL the shirts still show, they just hang still
+  const still = (cs) => { state = 'off'; cv.hidden = true; slots.forEach((s, i) => { cs[i].className = 'jb-still'; s.append(cs[i]); }); };
   const init = () => {
-    if (state !== 'idle' || reduceMotion) return; state = 'loading';
+    if (state !== 'idle') return; state = 'loading';
     document.fonts.load('100px Anton').catch(() => {}).then(() => {
-      gl = cv.getContext('webgl', { alpha: true, antialias: false, powerPreference: 'high-performance' }); if (!gl) { state = 'off'; return; }
-      cv.addEventListener('webglcontextlost', () => { state = 'off'; });
+      const cs = kits.map(sew); gl = cv.getContext('webgl', { alpha: true, antialias: false }); if (!gl) return still(cs);
+      cv.addEventListener('webglcontextlost', () => still(cs));
       const P = gl.createProgram();
       for (const [t, src] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, FS]]) { const o = gl.createShader(t); gl.shaderSource(o, src); gl.compileShader(o); gl.attachShader(P, o); }
-      gl.linkProgram(P); if (!gl.getProgramParameter(P, gl.LINK_STATUS)) { state = 'off'; return; }
+      gl.linkProgram(P); if (!gl.getProgramParameter(P, gl.LINK_STATUS)) return still(cs);
       gl.useProgram(P); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
       const a = gl.getAttribLocation(P, 'a'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
-      ['T', 'asp', 'ph', 'edgeL', 'edgeR', 'col'].forEach((k) => { U[k] = gl.getUniformLocation(P, k); });
-      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
-      tex = kits.map(([n, , ink]) => {
-        const c = document.createElement('canvas'), x = c.getContext('2d'), t = gl.createTexture(); c.width = c.height = 1024;
-        x.fillStyle = ink; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '130px Anton, Impact, sans-serif'; x.fillText('A R O R A', 512, 215); x.font = '620px Anton, Impact, sans-serif'; x.fillText(n, 512, 620);
-        gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.generateMipmap(gl.TEXTURE_2D); return t;
-      });
-      size(); draw(0, 0, 2, 2.1); state = 'ready';
+      ['box', 'T', 'ph'].forEach((k) => { U[k] = gl.getUniformLocation(P, k); });
+      gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+      tex = cs.map((c) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.generateMipmap(gl.TEXTURE_2D); return t; });
+      state = 'ready'; lay(); if ('ResizeObserver' in window) new ResizeObserver(lay).observe(cv); addEventListener('resize', lay); draw(2.3); run();
     });
   };
-  const size = () => { const d = Math.min(innerWidth < 900 ? 1 : 1.5, devicePixelRatio || 1) * (slow > 6 ? .6 : 1), w = Math.round(cv.clientWidth * d), h = Math.round(cv.clientHeight * d); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } gl.viewport(0, 0, w, h); };
-  const draw = (k, T, L, R) => {
-    gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.bindTexture(gl.TEXTURE_2D, tex[k]);
-    gl.uniform1f(U.T, T); gl.uniform1f(U.asp, cv.width / cv.height); gl.uniform1f(U.ph, k); gl.uniform1f(U.edgeL, L); gl.uniform1f(U.edgeR, R);
-    gl.uniform3fv(U.col, [1, 3, 5].map((i) => parseInt(kits[k][1].substr(i, 2), 16) / 255)); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  const lay = () => {
+    const d = Math.min(1.5, devicePixelRatio || 1) * (slow > 40 ? .65 : 1), C = cv.getBoundingClientRect(); if (!C.width) return;
+    cv.width = Math.round(C.width * d); cv.height = Math.round(C.height * d); gl.viewport(0, 0, cv.width, cv.height);
+    spots = slots.map((s) => { let x = 0, y = 0, e = s; while (e && e !== cv.offsetParent) { x += e.offsetLeft; y += e.offsetTop; e = e.offsetParent; } const w = s.offsetWidth, h = s.offsetHeight, q = Math.min(w * 1.28, h * 1.14);
+      return [(x + w / 2) / C.width * 2 - 1, 1 - (y + h / 2) / C.height * 2, q / C.width, q / C.height]; });
+    if (reduceMotion) draw(2.3);
   };
-  const ez = (t) => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2, HOLD = 450, OUT = 700;
-  // Sweeps right going forward and left going back
-  const sweep = (k, back, covered, leaving, done, IN = 700) => {
-    busy = true; size(); cv.style.visibility = 'visible'; let t = 0, last = performance.now(), a = false, b = false; const T0 = (last / 1000) % 60;
-    const step = (now) => {
-      const dt = Math.max(0, now - last); last = now; t += Math.min(50, dt); if (dt > 26) slow++;
-      if (state !== 'ready') t = 1e5;
-      if (!a && t >= IN) { a = true; covered(); } if (!b && t >= IN + HOLD) { b = true; leaving(); }
-      if (t >= IN + HOLD + OUT) { cv.style.visibility = 'hidden'; busy = false; done(); return; }
-      const i = ez(clamp(t / IN)) * 1.24 - .12, o = ez(clamp((t - IN - HOLD) / OUT)) * 1.24 - .12;
-      draw(k, T0 + t / 1000, back ? 1 - i : o, back ? 1 - o : i); requestAnimationFrame(step);
-    };
-    requestAnimationFrame(step);
-  };
-  return { init, sweep, get ready() { return state === 'ready'; }, get busy() { return busy; } };
+  const draw = (T) => { gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); spots.forEach((b, i) => { gl.bindTexture(gl.TEXTURE_2D, tex[i]); gl.uniform4fv(U.box, b); gl.uniform1f(U.T, T); gl.uniform1f(U.ph, i); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }); };
+  let T = 2.3, last = 0, going = false;
+  const step = (now) => { if (!on || state !== 'ready') { going = false; return; } const dt = now - last; last = now; if (dt > 26 && dt < 200 && ++slow === 41) lay(); T += Math.min(50, dt) / 1000; draw(T); requestAnimationFrame(step); };
+  const run = () => { if (going || !on || state !== 'ready' || reduceMotion) return; going = true; last = performance.now(); requestAnimationFrame(step); };
+  return { init, show: (v) => { if (v !== on) { on = v; run(); } } };
 })();
-let jrTimer = 0, jrAim = 0, jrShown = 0, jrWant = 0, jrHere = false, jrCover = false;
-const jrPaint = () => {
-  const c = chs[jrShown];
-  chs.forEach((x, k) => x.classList.toggle('on', k === jrShown)); jrBtns.forEach((x, k) => x.classList.toggle('on', k === jrWant));
-  if (jrSticky.dataset.ch !== String(jrShown)) jrSticky.dataset.ch = jrShown; sv(jrSticky, '--c', c.dataset.c); sv(jrSticky, '--c2', c.dataset.c2);
-  chs.forEach((x, k) => play(x, jrHere && !jrCover && k === jrShown, 1300, (t) => { sv(x, '--turn', seg(t, 0, .7).toFixed(4)); sv(x, '--wipe', seg(t, .15, .85).toFixed(4)); sv(x, '--num', seg(t, .4, .9).toFixed(4)); sv(x, '--cap', seg(t, .5, 1).toFixed(4)); }));
-};
-const jrGo = () => {
-  if (!fabric.busy && jrWant !== jrShown) {
-    if (fabric.ready && jrHere) {
-      // Wait a moment for the scroll to settle, so a long jump gives one sweep and not one per chapter
-      if (jrAim !== jrWant || !jrTimer) { jrAim = jrWant; clearTimeout(jrTimer); jrTimer = setTimeout(() => { jrTimer = -1; jrGo(); }, 130); jrPaint(); return; }
-      if (jrTimer !== -1) { jrPaint(); return; }
-      jrTimer = 0; const k = jrWant; jrSticky.dataset.sweep = '1';
-      fabric.sweep(k, k < jrShown, () => { jrShown = k; jrCover = true; jrPaint(); }, () => { jrCover = false; jrPaint(); }, () => { delete jrSticky.dataset.sweep; jrGo(); });
-    } else jrShown = jrWant;
-  }
-  jrPaint();
-};
-
-// Leaving the intro: shirt 1 covers the whole screen, and the Roots is already in place when it slides off
-let jrLast = null;
-const jrEnter = () => {
-  const top = rectOf(jr).top, line = innerHeight * .98, came = jrLast !== null && jrLast >= line && top < line && top > 0; jrLast = top;
-  const y = top + viewY, chapter = (rectOf(jr).height - innerHeight) / chs.length;
-  if (!came || !fabric.ready || fabric.busy || (glide.jumping && glide.dest > y + chapter * .9)) return;
-  jrShown = 0; jrCover = true; jrSticky.dataset.entry = '1';
-  fabric.sweep(0, false, () => { if (glide.dest > y - innerHeight * .95 && scrollY < y) glide.snap(y); jrSticky.dataset.sweep = '1'; jrPaint(); }, () => { jrCover = false; jrPaint(); }, () => { delete jrSticky.dataset.sweep; delete jrSticky.dataset.entry; jrGo(); }, 560);
-};
 
 const tick = () => {
   const vh = innerHeight;
@@ -362,8 +329,8 @@ const tick = () => {
     if (y > 30) introTo = 1; else if (y < 10) introTo = 0;
     document.body.classList.toggle('on-opener', rectOf(open).bottom > vh * .5 && !introTo);
     if (reduceMotion || !ballOn) { intro = introTo; paintIntro(); } else playIntro(); }
-  // Journey
-  { const { i, here } = scene(jr, chs.length); jrWant = i; jrHere = here; if (rectOf(jr).top < vh * 3) fabric.init(); jrEnter(); jrGo(); }
+  // Journey: all four boxes arrive together, a beat apart
+  { const top = rectOf(jr).top; if (top < vh * 3) shirts.init(); shirts.show(inView(jr)); jrBoxes.forEach((x, k) => play(x, top < vh * .85, 900 + k * 130, (t) => { sv(x, '--in', seg(t, k * .07, 1).toFixed(4)); if (!k) sv(jr, '--shirts', seg(t, .25, .8).toFixed(3)); }, true)); }
   // Numbers
   // All five boxes arrive together, a beat apart, and count up on their own
   { const here = rectOf(nb).top < vh * .85; nbItems.forEach((it, k) => play(it, here, 1100 + k * 130, (t) => { const g = seg(t, k * .06, 1); sv(it, '--in', g.toFixed(4)); st($('b', it), fmt(it, g)); }, true)); }
