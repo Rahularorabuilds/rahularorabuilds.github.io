@@ -47,6 +47,8 @@ const glide = (() => {
   addEventListener('scroll', wake, { passive: true }); addEventListener('resize', () => { stop(); wake(); });
   return {
     on: (f) => subs.push(f), wake,
+    get dest() { return tween ? tween.to : active ? target : scrollY; }, get jumping() { return !!tween; },
+    snap: (y) => { tween = null; active = false; pos = target = viewY = y; scrollTo(0, y); wake(); },
     to: (y) => {
       y = clamp(y, 0, maxY());
       if (reduceMotion) { scrollTo(0, y); return; }
@@ -212,7 +214,7 @@ chs.forEach((c) => c.style.setProperty('--cc', c.dataset.c));
 const jumpTo = (sec, frac) => { const top = sec.getBoundingClientRect().top + scrollY; glide.to(top + (sec.offsetHeight - innerHeight) * frac); };
 jrBtns.forEach((b) => b.addEventListener('click', () => jumpTo(jr, (+b.dataset.ch + .55) / chs.length)));
 
-const nb = $('#numbers'), nbItems = $$('.nb-it'), nbFlag = $$('.nb-flag i'), nbI = $('#nb-i');
+const nb = $('#numbers'), nbItems = $$('.nb-it'), nbFlag = $$('.nb-flag i');
 const fmt = (it, t) => { const to = +it.dataset.to, v = Math.round(to * t); return `${it.dataset.pre}${v}${it.dataset.suf}`; };
 const tk = $('#toolkit'), wk = $('#work'), wkPs = $$('.wk-p');
 const cs = $('#case'), csS = $$('.cs-s'), csBars = $$('.cs-bar');
@@ -307,9 +309,9 @@ void main(){
     gl.uniform1f(U.T, T); gl.uniform1f(U.asp, cv.width / cv.height); gl.uniform1f(U.ph, k); gl.uniform1f(U.edgeL, L); gl.uniform1f(U.edgeR, R);
     gl.uniform3fv(U.col, [1, 3, 5].map((i) => parseInt(kits[k][1].substr(i, 2), 16) / 255)); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   };
-  const ez = (t) => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2, IN = 700, HOLD = 450, OUT = 700;
+  const ez = (t) => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2, HOLD = 450, OUT = 700;
   // Sweeps right going forward and left going back
-  const sweep = (k, back, covered, leaving, done) => {
+  const sweep = (k, back, covered, leaving, done, IN = 700) => {
     busy = true; size(); cv.style.visibility = 'visible'; let t = 0, last = performance.now(), a = false, b = false; const T0 = (last / 1000) % 60;
     const step = (now) => {
       const dt = Math.max(0, now - last); last = now; t += Math.min(50, dt); if (dt > 26) slow++;
@@ -343,6 +345,16 @@ const jrGo = () => {
   jrPaint();
 };
 
+// Leaving the intro: shirt 1 covers the whole screen, and the Roots is already in place when it slides off
+let jrLast = null;
+const jrEnter = () => {
+  const top = rectOf(jr).top, line = innerHeight * .98, came = jrLast !== null && jrLast >= line && top < line && top > 0; jrLast = top;
+  const y = top + viewY, chapter = (rectOf(jr).height - innerHeight) / chs.length;
+  if (!came || !fabric.ready || fabric.busy || (glide.jumping && glide.dest > y + chapter * .9)) return;
+  jrShown = 0; jrCover = true; jrSticky.dataset.entry = '1';
+  fabric.sweep(0, false, () => { if (glide.dest > y - innerHeight * .95 && scrollY < y) glide.snap(y); jrSticky.dataset.sweep = '1'; jrPaint(); }, () => { jrCover = false; jrPaint(); }, () => { delete jrSticky.dataset.sweep; delete jrSticky.dataset.entry; jrGo(); }, 560);
+};
+
 const tick = () => {
   const vh = innerHeight;
   // Opener
@@ -351,11 +363,10 @@ const tick = () => {
     document.body.classList.toggle('on-opener', rectOf(open).bottom > vh * .5 && !introTo);
     if (reduceMotion || !ballOn) { intro = introTo; paintIntro(); } else playIntro(); }
   // Journey
-  { const { i, here } = scene(jr, chs.length); jrWant = i; jrHere = here; if (rectOf(jr).top < vh * 3) fabric.init(); jrGo(); }
+  { const { i, here } = scene(jr, chs.length); jrWant = i; jrHere = here; if (rectOf(jr).top < vh * 3) fabric.init(); jrEnter(); jrGo(); }
   // Numbers
-  { const { i, here } = scene(nb, nbItems.length);
-    nbItems.forEach((it, k) => { it.classList.toggle('on', k === i); play(it, here && k === i, 1100, (t) => { sv(it, '--in', t.toFixed(4)); st($('b', it), fmt(it, t)); }); });
-    st(nbI, String(i + 1).padStart(2, '0')); }
+  // All five boxes arrive together, a beat apart, and count up on their own
+  { const here = rectOf(nb).top < vh * .85; nbItems.forEach((it, k) => play(it, here, 1100 + k * 130, (t) => { const g = seg(t, k * .06, 1); sv(it, '--in', g.toFixed(4)); st($('b', it), fmt(it, g)); }, true)); }
   // Toolkit
   sv(tkTrack, '--p', progressOf(tk).toFixed(5));
   // Products
