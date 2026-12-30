@@ -246,6 +246,9 @@ const play = (el, on, ms, paint, once) => {
   const step = (now) => { if (id !== a.id) return; t = Math.min(1, t + Math.min(50, Math.max(0, now - last)) / ms); last = now; paint(1 - Math.pow(1 - t, 2.2)); if (t < 1) requestAnimationFrame(step); };
   requestAnimationFrame(step);
 };
+// Which scene of a pinned section is showing, and has the section arrived yet
+const scene = (sec, n) => { const r = rectOf(sec); return { i: Math.min(n - 1, Math.floor(progressOf(sec) * n)), here: r.top < innerHeight * .45 && r.bottom > innerHeight * .3 }; };
+
 // Opener: the first small scroll plays the whole change to "Built to build" by itself; scrolling back to the top reverses it
 let intro = 0, introTo = 0, introRunning = false;
 const paintIntro = () => {
@@ -341,7 +344,9 @@ const body=new Path2D('M372 120 C420 150 604 150 652 120 L742 158 C772 172 790 1
 const landings = ['journey', 'numbers', 'toolkit', 'work', 'case', 'play', 'method', 'pitch', 'travel', 'contact'].map((id) => $('#' + id));
 const topOf = (el) => rectOf(el).top + viewY, endOf = (el) => topOf(el) + rectOf(el).height - innerHeight;
 glide.plan(
-  () => [{ y: endOf(open), ready: () => intro === 1 }, ...landings.map((el) => ({ y: topOf(el) })), { y: endOf(tk) }, { y: endOf(tv) }].sort((a, b) => a.y - b.y),
+  () => [{ y: endOf(open), ready: () => intro === 1 }, ...landings.map((el) => ({ y: topOf(el) })),
+    // each product gets its own stop, once its picture and text are in
+    ...wkPs.map((x, k) => ({ y: topOf(wk) + (endOf(wk) - topOf(wk)) * (k + .4) / wkPs.length, ready: () => +x.style.getPropertyValue('--cap') > .6 })).slice(1), { y: endOf(tk) }, { y: endOf(tv) }].sort((a, b) => a.y - b.y),
   () => [tk, tv].map((el) => ({ from: topOf(el), to: endOf(el) })));
 // On a phone, the same flick that opens "Built to build" waits there until everything has appeared
 let byTouch = false, touchHold = false;
@@ -367,8 +372,9 @@ const tick = () => {
   { const here = rectOf(nb).top < vh * .85; nbItems.forEach((it, k) => play(it, here, 1100 + k * 130, (t) => { const g = seg(t, k * .06, 1); sv(it, '--in', g.toFixed(4)); st($('b', it), fmt(it, g)); }, true)); }
   // Toolkit
   sv(tkTrack, '--p', progressOf(tk).toFixed(5));
-  // Products: all four together, a beat apart
-  { const here = rectOf(wk).top < vh * .85; wkPs.forEach((x, k) => play(x, here, 800 + k * 100, (t) => sv(x, '--in', seg(t, k * .07, 1).toFixed(4)), true)); }
+  // Products
+  { const { i, here } = scene(wk, wkPs.length);
+    wkPs.forEach((x, k) => { x.classList.toggle('on', k === i); play(x, here && k === i, 1100, (t) => { sv(x, '--t', t.toFixed(4)); sv(x, '--in', seg(t, 0, .75).toFixed(4)); sv(x, '--wipe', seg(t, .15, .85).toFixed(4)); sv(x, '--cap', seg(t, .45, 1).toFixed(4)); }); }); }
   // Case study: the four steps and the chart arrive together
   { const here = rectOf(cs).top < vh * .8; csS.forEach((x, k) => play(x, here, 700 + k * 100, (t) => sv(x, '--in', seg(t, k * .07, 1).toFixed(4)), true));
     csBars.forEach((b, k) => play(b, here, 900 + k * 150, (t) => sv(b, '--g', seg(t, k * .2, 1).toFixed(4)), true)); }
