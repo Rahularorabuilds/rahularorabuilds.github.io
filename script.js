@@ -7,7 +7,7 @@ const seg = (p, a, b) => clamp((p - a) / (b - a));
 // ---------- Glide: the page eases to where you scroll, and the scenes ease a touch behind it ----------
 let viewY = scrollY;                       // the eased position every scene animates from
 const glide = (() => {
-  let pos = scrollY, target = scrollY, active = false, tween = null, running = false, last = 0;
+  let pos = scrollY, target = scrollY, active = false, tween = null, running = false, last = 0, stops = () => [], rides = () => [], hold = null, passed = -1, lastWheel = 0;
   const subs = [];
   const maxY = () => document.documentElement.scrollHeight - innerHeight;
   const frame = (now) => {
@@ -17,7 +17,12 @@ const glide = (() => {
       pos = tween.from + (tween.to - tween.from) * e; target = pos; scrollTo(0, pos);
       if (t >= 1) { tween = null; active = false; }
     } else if (active) {
-      pos += (target - pos) * (1 - Math.exp(-dt / 170));
+      let step = (target - pos) * (1 - Math.exp(-dt / 170));
+      // Sideways rides play at a watchable speed, however hard the scroll
+      const ride = step > 0 && rides().find((q) => pos >= q.from - 1 && pos < q.to - 1);
+      if (ride) { step = Math.min(step, (ride.to - ride.from) / 2600 * dt); target = Math.min(target, pos + innerHeight * .9); }
+      pos += step;
+      if (hold && !hold.at && pos > hold.y - 8) hold.at = now;
       if (Math.abs(target - pos) < .4) { pos = target; active = false; }
       scrollTo(0, pos);
     }
@@ -28,7 +33,7 @@ const glide = (() => {
     if (active || tween || viewY !== want) requestAnimationFrame(frame); else running = false;
   };
   const wake = () => { if (!running) { running = true; last = performance.now(); requestAnimationFrame(frame); } };
-  const stop = () => { tween = null; active = false; pos = target = scrollY; };
+  const stop = () => { tween = null; active = false; hold = null; pos = target = scrollY; };
   // Leave the wheel alone inside anything that scrolls by itself
   const ownScroll = (el, dy) => {
     for (; el && el !== document.body && el.nodeType === 1; el = el.parentElement) {
@@ -40,17 +45,30 @@ const glide = (() => {
     if (reduceMotion || e.defaultPrevented || e.ctrlKey || e.metaKey || Math.abs(e.deltaX) > Math.abs(e.deltaY) || document.body.classList.contains('locked') || ownScroll(e.target, e.deltaY)) return;
     e.preventDefault();
     if (tween || !active) { tween = null; pos = target = scrollY; active = true; }
-    target = clamp(target + e.deltaY * (e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? innerHeight : 1), 0, maxY());
+    // One flick can't fly past a section: it lands there, and the next scroll carries on
+    const now = performance.now(), fresh = now - lastWheel > 140, dy = e.deltaY * (e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? innerHeight : 1); lastWheel = now;
+    if (dy < 0) { hold = null; passed = -1; }
+    else if (hold && hold.at) {
+      const held = now - hold.at;
+      if (!hold.ready() || !(held > 650 || (fresh && held > 120))) { wake(); return; }
+      passed = hold.y; hold = null;
+    }
+    target = clamp(target + dy, 0, maxY());
+    if (dy > 0) {
+      if (!hold) { const from = Math.max(pos, passed) + 10, g = stops().find((q) => q.y > from); if (g && target >= g.y) hold = { y: g.y, ready: g.ready || (() => true), at: 0 }; }
+      if (hold) target = Math.min(target, hold.y);
+    }
     wake();
   }, { passive: false });
   ['touchstart', 'pointerdown', 'keydown'].forEach((n) => addEventListener(n, () => { if (active || tween) stop(); }, { passive: true }));
   addEventListener('scroll', wake, { passive: true }); addEventListener('resize', () => { stop(); wake(); });
   return {
     on: (f) => subs.push(f), wake,
+    plan: (a, b) => { stops = a; rides = b; },
     to: (y) => {
       y = clamp(y, 0, maxY());
       if (reduceMotion) { scrollTo(0, y); return; }
-      active = false; pos = scrollY; tween = { from: pos, to: y, t0: performance.now(), d: clamp(500 + Math.abs(y - pos) * .12, 700, 1800) }; wake();
+      active = false; hold = null; passed = -1; pos = scrollY; tween = { from: pos, to: y, t0: performance.now(), d: clamp(500 + Math.abs(y - pos) * .12, 700, 1800) }; wake();
     },
   };
 })();
@@ -228,9 +246,6 @@ const play = (el, on, ms, paint, once) => {
   const step = (now) => { if (id !== a.id) return; t = Math.min(1, t + Math.min(50, Math.max(0, now - last)) / ms); last = now; paint(1 - Math.pow(1 - t, 2.2)); if (t < 1) requestAnimationFrame(step); };
   requestAnimationFrame(step);
 };
-// Which scene of a pinned section is showing, and has the section arrived yet
-const scene = (sec, n) => { const r = rectOf(sec); return { i: Math.min(n - 1, Math.floor(progressOf(sec) * n)), here: r.top < innerHeight * .45 && r.bottom > innerHeight * .3 }; };
-
 // Opener: the first small scroll plays the whole change to "Built to build" by itself; scrolling back to the top reverses it
 let intro = 0, introTo = 0, introRunning = false;
 const paintIntro = () => {
@@ -322,11 +337,27 @@ const body=new Path2D('M372 120 C420 150 604 150 652 120 L742 158 C772 172 790 1
   return { init, show: (v) => { if (v !== on) { on = v; run(); } } };
 })();
 
+// Where a flick may land: the end of the opener, the top of every section, and the end of each sideways ride
+const landings = ['journey', 'numbers', 'toolkit', 'work', 'case', 'play', 'method', 'pitch', 'travel', 'contact'].map((id) => $('#' + id));
+const topOf = (el) => rectOf(el).top + viewY, endOf = (el) => topOf(el) + rectOf(el).height - innerHeight;
+glide.plan(
+  () => [{ y: endOf(open), ready: () => intro === 1 }, ...landings.map((el) => ({ y: topOf(el) })), { y: endOf(tk) }, { y: endOf(tv) }].sort((a, b) => a.y - b.y),
+  () => [tk, tv].map((el) => ({ from: topOf(el), to: endOf(el) })));
+// On a phone, the same flick that opens "Built to build" waits there until everything has appeared
+let byTouch = false, touchHold = false;
+addEventListener('touchstart', () => { byTouch = true; }, { passive: true }); addEventListener('wheel', () => { byTouch = false; }, { passive: true });
+const holdOpener = () => {
+  if (!byTouch || touchHold || reduceMotion) return; touchHold = true;
+  const y = endOf(open), keep = () => { if (scrollY > y) scrollTo(0, y); };
+  document.body.style.overflow = 'hidden'; scrollTo(0, y); addEventListener('scroll', keep);
+  setTimeout(() => { removeEventListener('scroll', keep); if (menu.hidden) document.body.style.overflow = ''; touchHold = false; }, 1500);
+};
+
 const tick = () => {
   const vh = innerHeight;
   // Opener
   { ballOn = inView(open); const y = -rectOf(open).top;
-    if (y > 30) introTo = 1; else if (y < 10) introTo = 0;
+    if (y > 30) { if (!introTo && y < innerHeight * 1.5) holdOpener(); introTo = 1; } else if (y < 10) introTo = 0;
     document.body.classList.toggle('on-opener', rectOf(open).bottom > vh * .5 && !introTo);
     if (reduceMotion || !ballOn) { intro = introTo; paintIntro(); } else playIntro(); }
   // Journey: all four boxes arrive together, a beat apart
@@ -336,16 +367,14 @@ const tick = () => {
   { const here = rectOf(nb).top < vh * .85; nbItems.forEach((it, k) => play(it, here, 1100 + k * 130, (t) => { const g = seg(t, k * .06, 1); sv(it, '--in', g.toFixed(4)); st($('b', it), fmt(it, g)); }, true)); }
   // Toolkit
   sv(tkTrack, '--p', progressOf(tk).toFixed(5));
-  // Products
-  { const { i, here } = scene(wk, wkPs.length);
-    wkPs.forEach((x, k) => { x.classList.toggle('on', k === i); play(x, here && k === i, 1100, (t) => { sv(x, '--t', t.toFixed(4)); sv(x, '--in', seg(t, 0, .75).toFixed(4)); sv(x, '--wipe', seg(t, .15, .85).toFixed(4)); sv(x, '--cap', seg(t, .45, 1).toFixed(4)); }); }); }
-  // Case study: the "before" bar arrives with the problem, the saving and the result arrive with the impact
-  { const { i, here } = scene(cs, csS.length);
-    csS.forEach((x, k) => { x.classList.toggle('on', k === i); play(x, here && k === i, 800, (t) => sv(x, '--fill', t.toFixed(4))); });
-    csBars.forEach((b, k) => play(b, here && (k === 0 || i === csS.length - 1), 900 + k * 350, (t) => sv(b, '--g', seg(t, k * .2, 1).toFixed(4)), k === 0)); }
+  // Products: all four together, a beat apart
+  { const here = rectOf(wk).top < vh * .85; wkPs.forEach((x, k) => play(x, here, 800 + k * 100, (t) => sv(x, '--in', seg(t, k * .07, 1).toFixed(4)), true)); }
+  // Case study: the four steps and the chart arrive together
+  { const here = rectOf(cs).top < vh * .8; csS.forEach((x, k) => play(x, here, 700 + k * 100, (t) => sv(x, '--in', seg(t, k * .07, 1).toFixed(4)), true));
+    csBars.forEach((b, k) => play(b, here, 900 + k * 150, (t) => sv(b, '--g', seg(t, k * .2, 1).toFixed(4)), true)); }
   // Method rows slide in from alternating sides
-  mdRows.forEach((r) => { const b = rectOf(r); play(r, b.top < vh * .82, 800, (t) => sv(r, '--in', t.toFixed(4)), true); r.classList.toggle('hit', b.top < vh * .5 && b.bottom > vh * .2); });
-  litWords(mdNote, rectOf(mdNote).top < vh * .75 ? 1 : 0);
+  mdRows.forEach((r) => { const b = rectOf(r); play(r, b.top < vh * .98, 700, (t) => sv(r, '--in', t.toFixed(4)), true); r.classList.toggle('hit', b.top < vh * .5 && b.bottom > vh * .2); });
+  litWords(mdNote, rectOf(mdNote).top < vh * .95 ? 1 : 0);
   bdRows.forEach((r) => { const b = rectOf(r); r.classList.toggle('hit', b.top < vh * .55 && b.bottom > vh * .3); });
   if (drift) sv(drift, '--p', progressOf(drift).toFixed(4));
   sv(tvTrack, '--p', progressOf(tv).toFixed(5));
@@ -681,5 +710,5 @@ if (pk.zones) {
 
 // Get every picture ready before its scene arrives, so nothing hitches on first view
 addEventListener('load', () => setTimeout(async () => {
-  for (const img of $$('.jr-img, .wk-shot img, .tv-track img')) { img.loading = 'eager'; try { await img.decode(); } catch (e) {} }
+  for (const img of $$('.jb > img, .wk-shot img, .tv-track img')) { img.loading = 'eager'; try { await img.decode(); } catch (e) {} }
 }, 1200));

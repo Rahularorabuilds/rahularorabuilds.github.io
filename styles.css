@@ -777,3 +777,52 @@ html { scroll-behavior: auto; }
 }
 /* The childhood photo ends at the cap: sit it lower, with its flat top edge softened */
 .jb:first-child > img { top: 13%; height: 87%; -webkit-mask-image: linear-gradient(transparent 0, #000 9%); mask-image: linear-gradient(transparent 0, #000 9%); }
+
+/* ===== Products and case study: everything on one screen, nothing pinned ===== */
+.wk, .cs { height: auto; }
+.wk .wk-sticky, .cs .cs-sticky { position: relative; height: auto; min-height: 100svh; padding: 70px 3vw calc(var(--bar-h) + 12px); }
+.wk .wk-sticky { display: flex; flex-direction: column; justify-content: center; gap: 14px; background: radial-gradient(60% 55% at 50% 50%, #2a210c 0%, var(--ink) 75%); }
+.wk .wk-head { position: static; }
+.wk .wk-head h2 { font-size: clamp(34px, 3.6vw, 56px) !important; margin: 4px 0 0; }
+.wk-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 16px; }
+.wk .wk-p { position: relative; inset: auto; visibility: visible; overflow: hidden; display: grid; grid-template-columns: 46% minmax(0, 1fr); gap: 20px; align-items: center; min-height: calc((100svh - var(--bar-h) - 180px) / 2); padding: 16px 18px; border: 1px solid color-mix(in srgb, var(--pc) 38%, transparent); border-radius: 14px; background: linear-gradient(100deg, color-mix(in srgb, var(--pc) 20%, #1c1c1f) 0%, rgba(28, 28, 31, .9) 55%);
+  opacity: clamp(0, calc(var(--in, 0) * 3), 1); transform: translateY(calc((1 - var(--in, 0)) * 36px)); transition: border-color .25s; }
+.wk .wk-p:hover { border-color: var(--pc); }
+.wk .wk-shot, .wk .wk-shot.tall { position: static; translate: none; width: 100%; opacity: 1; transform: none; border-radius: 10px; box-shadow: 0 18px 40px -18px #000, 0 0 0 1px rgba(255, 255, 255, .12); }
+.wk .wk-shot img, .wk .wk-shot.tall img { display: block; width: 100%; height: auto; aspect-ratio: 1400 / 900; object-fit: cover; object-position: 50% 0; border-radius: 0; box-shadow: none; }
+.wk .wk-cap { position: static; width: auto; opacity: 1; transform: none; min-width: 0; }
+.wk .wk-cap span { display: block; font-size: .66rem; letter-spacing: .1em; }
+.wk .wk-word { position: static; display: block; margin: 8px 0 6px; font: 400 clamp(1.6rem, 2.4vw, 2.7rem)/1 var(--brush); color: var(--pc); text-transform: uppercase; rotate: none; clip-path: none; text-shadow: none; }
+.wk .wk-cap h3 { font-size: clamp(1.05rem, 1.35vw, 1.4rem); line-height: 1.12; margin: 0 0 8px; }
+.wk .wk-cap p { font-size: clamp(.78rem, .92vw, .92rem); line-height: 1.45; margin: 0 0 10px; color: rgba(242, 238, 229, .8); }
+.wk .wk-cap .go { padding: 0; border: 0; background: none; color: var(--pc); font-size: .82rem; }
+.wk .wk-cap .go::after { content: ""; position: absolute; inset: 0; }
+.cs .cs-sticky { display: grid; grid-template-columns: 1.15fr 1fr; grid-template-rows: auto 1fr; gap: 26px 3vw; align-items: stretch; padding-top: 84px; }
+.cs .cs-steps { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; gap: 14px; min-height: 0; }
+.cs .cs-s { position: relative; display: flex; flex-direction: column; justify-content: center; padding: 18px 20px; border: 1px solid rgba(227, 207, 143, .24); border-radius: 14px; background: rgba(28, 28, 31, .82); opacity: clamp(0, calc(var(--in, 0) * 3), 1); transform: translateY(calc((1 - var(--in, 0)) * 30px)); transition: none; }
+.cs .cs-s:last-child { border-color: var(--gold); }
+.cs .cs-s b { font-size: clamp(1.7rem, 2.7vw, 3rem); line-height: 1.05; color: var(--gold-1); background: none; -webkit-text-stroke: 0; margin-top: 4px; }
+.cs .cs-s p { margin-top: 8px; font-size: clamp(.88rem, 1.1vw, 1.08rem); line-height: 1.45; }
+.cs .cs-chart { height: auto; min-height: 220px; margin-bottom: 40px; }
+@media (min-width: 901px) and (max-height: 780px) {
+  .wk .wk-sticky { padding-top: 56px; gap: 8px; } .wk .wk-head span { display: none; } .wk .wk-head h2 { font-size: 34px !important; }
+  .wk-grid { gap: 12px; } .wk .wk-p { min-height: calc((100svh - var(--bar-h) - 124px) / 2); padding: 10px 14px; grid-template-columns: 42% minmax(0, 1fr); }
+  .wk .wk-word { font-size: 1.55rem; margin: 5px 0 4px; } .wk .wk-cap h3 { font-size: 1rem; margin-bottom: 5px; } .wk .wk-cap p { font-size: .76rem; line-height: 1.38; margin-bottom: 6px; }
+  .cs .cs-sticky { padding-top: 70px; gap: 14px 3vw; } .cs .cs-s { padding: 12px 16px; }
+}
+@media (max-width: 900px) {
+  .wk .wk-sticky { padding: 66px 5vw calc(var(--bar-h) + 10px); gap: 10px; justify-content: flex-start; } .wk .wk-head span { font-size: .62rem; } .wk .wk-head h2 { font-size: 34px !important; }
+  .wk-grid { grid-template-columns: minmax(0, 1fr); gap: 7px; }
+  .wk .wk-p { grid-template-columns: 36% minmax(0, 1fr); gap: 12px; padding: 7px 10px; min-height: calc((100svh - var(--bar-h) - 150px) / 4); }
+  .wk .wk-shot img, .wk .wk-shot.tall img { aspect-ratio: 1.25; }
+  .wk .wk-cap span { display: none; } .wk .wk-word { font-size: 1.15rem; margin: 0 0 3px; } .wk .wk-cap h3 { font-size: .92rem; margin-bottom: 3px; }
+  .wk .wk-cap p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: .72rem; line-height: 1.32; margin-bottom: 4px; } .wk .wk-cap .go { font-size: .74rem; }
+  .cs .cs-sticky { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto 1fr; gap: 12px; padding: 66px 5vw calc(var(--bar-h) + 10px); align-content: stretch; }
+  .cs .cs-head h2 { font-size: clamp(22px, 5.6vw, 34px) !important; line-height: 1.05 !important; }
+  .cs .cs-steps { gap: 8px; } .cs .cs-s { padding: 10px 12px; justify-content: flex-start; } .cs .cs-s em { display: none; } .cs .cs-s b { font-size: 1.3rem; margin: 0; } .cs .cs-s p { margin-top: 4px; font-size: .76rem; line-height: 1.34; }
+  .cs .cs-chart { min-height: 150px; margin-bottom: 40px; }
+}
+@media (min-width: 481px) and (max-width: 900px) { .wk .wk-shot img, .wk .wk-shot.tall img { aspect-ratio: auto; height: clamp(96px, calc((100svh - var(--bar-h) - 240px) / 4), 190px); } .wk .wk-p { grid-template-columns: 30% minmax(0, 1fr); } }
+/* Shorter sideways rides: fewer scrolls to reach the end */
+.tsr { height: 340vh; } .tv { height: 360vh; }
+@media (max-width: 480px) { .wk .wk-shot img, .wk .wk-shot.tall img { aspect-ratio: 1.65; } .wk .wk-p { grid-template-columns: 40% minmax(0, 1fr); } }
